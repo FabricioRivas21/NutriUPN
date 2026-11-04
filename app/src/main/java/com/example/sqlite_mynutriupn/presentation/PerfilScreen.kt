@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.sqlite_mynutriupn.ViewModel.AguaViewModel
 import com.example.sqlite_mynutriupn.ViewModel.PerfillViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,6 +53,10 @@ fun PerfilScreen(viewModel: PerfillViewModel) {
 
     // Estado para controlar si se muestra o no la ventana flotante (Diálogo) para registrar datos
     var mostrarDialogo by remember { mutableStateOf(false) }
+
+    val aguaViewModel: AguaViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    val totalAgua by aguaViewModel.totalAguaConsumida.collectAsState()
+    val metaAgua = perfil?.metaAguaMl ?: 2500.0 // Meta por defecto si aún no configura perfil
 
     Scaffold(
         topBar = {
@@ -63,7 +69,6 @@ fun PerfilScreen(viewModel: PerfillViewModel) {
             )
         },
         floatingActionButton = {
-            // El botón "+" para agregar o actualizar perfil
             FloatingActionButton(
                 onClick = { mostrarDialogo = true },
                 containerColor = Color(0xFFC2B72F),
@@ -159,6 +164,50 @@ fun PerfilScreen(viewModel: PerfillViewModel) {
                                 color = Color.Gray,
                                 fontSize = 12.sp
                             )
+                        }
+                    }
+
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
+                    ) {
+                        Column(modifier = Modifier.padding(20.dp)) {
+                            Text(
+                                text = "Registro de Agua Hoy",
+                                color = Color(0xFF03A9F4),
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                text = "Consumido: ${String.format("%.0f", totalAgua)} / ${String.format("%.0f", metaAgua)} ml",
+                                color = Color.White,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            // Botones de acceso rápido para sumar agua
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Button(
+                                    onClick = { aguaViewModel.agregarAgua(250.0) },
+                                    modifier = Modifier.weight(1f),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF03A9F4))
+                                ) {
+                                    Text("+250 ml", color = Color.White)
+                                }
+                                Button(
+                                    onClick = { aguaViewModel.agregarAgua(500.0) },
+                                    modifier = Modifier.weight(1f),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0288D1))
+                                ) {
+                                    Text("+500 ml", color = Color.White)
+                                }
+                            }
                         }
                     }
                 }
