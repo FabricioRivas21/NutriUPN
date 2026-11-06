@@ -31,9 +31,9 @@ Navegación: Login → Onboarding → Inicio, con barra inferior (Inicio, Comida
 |---|---|---|
 | Fabricio | Login y estructura base (tema, navegación, datos) | `login` |
 | Jair | Onboarding y Perfil | `onboarding`, `perfil` |
-| Integrante 1 | Inicio | `inicio` |
-| Integrante 2 | Comidas | `comidas` |
-| Integrante 3 | Guías y Recordatorios | `guias`, `recordatorios` |
+| Mirella | Inicio | `inicio` |
+| Fernando | Comidas | `comidas` |
+| Brayan | Guías y Recordatorios | `guias`, `recordatorios` |
 
 En esta base solo está hecho el Login. Las demás pantallas están en blanco, en su archivo `*Screen.kt`. Cada responsable crea lo que necesite para su pantalla: `ViewModel`, `State`, evento, modelo, tablas de Room, repositorio y casos de uso.
 
