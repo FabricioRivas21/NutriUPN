@@ -12,6 +12,7 @@ import com.upn.nutriupn.AppContainer
 import com.upn.nutriupn.presentation.screens.comidas.ComidasScreen
 import com.upn.nutriupn.presentation.screens.guias.GuiasScreen
 import com.upn.nutriupn.presentation.screens.inicio.InicioScreen
+import com.upn.nutriupn.presentation.screens.inicio.InicioViewModel
 import com.upn.nutriupn.presentation.screens.login.LoginScreen
 import com.upn.nutriupn.presentation.screens.login.LoginViewModel
 import com.upn.nutriupn.presentation.screens.onboarding.OnboardingScreen
@@ -68,7 +69,9 @@ fun AppNavigation(
             )
         }
         composable(RutasNav.INICIO) {
+            val viewModel: InicioViewModel = viewModel(factory = contenedor.inicioFactory)
             InicioScreen(
+                viewModel = viewModel,
                 onIrComidas = { navHostController.navegarTab(RutasNav.COMIDAS) },
                 onIrPerfil = { navHostController.navegarTab(RutasNav.PERFIL) },
                 onIrRecordatorios = { navHostController.navigate(RutasNav.RECORDATORIOS) }
