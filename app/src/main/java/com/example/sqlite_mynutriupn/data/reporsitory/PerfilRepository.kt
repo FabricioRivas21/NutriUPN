@@ -14,4 +14,8 @@ class PerfilRepository(private val  perfilDao: PerfilDao) {
     suspend fun guardarPerfil(perfil: Perfil_Entity){
         perfilDao.guardarPerfil(perfil)
     }
+
+    suspend fun eliminarPerfil(){
+        perfilDao.eliminarPerfil()
+    }
 }

@@ -20,27 +20,29 @@ class PerfillViewModel(application: Application) : AndroidViewModel(application)
         repository = PerfilRepository(perfilDao)
     }
 
-
-    //Flujo de datos expuesto para que la pantalla (compose) lo lea en tiempo real
     val perfilUsuario: StateFlow<Perfil_Entity?> = repository.perfilUsuario.stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(50000),
+        started = SharingStarted.WhileSubscribed(5000),
         initialValue = null
     )
 
-    //Funcion para guardar datos y calcular automaticamente la meta de agua (HU02)
-    fun guardarOactualizarPerfil(peso: Double, altura: Double, edad: Int){
+    fun guardarOactualizarPerfil(nombre: String, peso: Double, altura: Double, edad: Int) {
         viewModelScope.launch {
-            //Regla practica nutricional simple: 35 ml de agua por cada kilo de peso
-            val metaAguaCalculada = peso * 35.0
-
+            val metaAguaCalculada = peso * 35.0 // 35 ml por kilo
             val nuevoPerfil = Perfil_Entity(
+                nombre = nombre,
                 peso = peso,
                 altura = altura,
                 edad = edad,
                 metaAguaMl = metaAguaCalculada
             )
             repository.guardarPerfil(nuevoPerfil)
+        }
+    }
+
+    fun borrarPerfil() {
+        viewModelScope.launch {
+            repository.eliminarPerfil()
         }
     }
 }

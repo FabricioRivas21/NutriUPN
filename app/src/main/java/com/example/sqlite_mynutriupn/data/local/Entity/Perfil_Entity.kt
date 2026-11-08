@@ -8,6 +8,7 @@ import androidx.room.PrimaryKey
 data class Perfil_Entity(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
+    val nombre: String,
     val peso: Double,
     val altura: Double,
     val edad: Int,

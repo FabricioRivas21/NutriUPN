@@ -18,4 +18,7 @@ interface PerfilDao {
     //Optiene el perfil de forma reactiva utiizando Flow
     @Query("SELECT * FROM perfil_usuario LIMIT 1")
     fun obtenerPerfil(): Flow<Perfil_Entity?>
+
+    @Query("DELETE FROM perfil_usuario")
+    suspend fun eliminarPerfil()
 }
