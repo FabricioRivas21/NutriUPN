@@ -30,4 +30,8 @@ interface UsuarioDao {
         cerrarSesiones()
         marcarSesion(id)
     }
+
+
+    @Query("UPDATE usuarios SET peso = :peso, altura = :altura, edad = :edad, nivelActividad = :nivelActividad, metaAguaMl = :metaAguaMl, metaKcal = :metaKcal WHERE id = :id")
+    suspend fun actualizarPerfil(id: Int, peso: Double, altura: Double, edad: Int, nivelActividad: String, metaAguaMl: Int, metaKcal: Int)
 }

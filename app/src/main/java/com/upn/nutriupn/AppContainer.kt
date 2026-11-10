@@ -7,6 +7,8 @@ import com.upn.nutriupn.data.local.AppDatabase
 import com.upn.nutriupn.data.repository.ComidaRepositoryImpl
 import com.upn.nutriupn.data.repository.HidratacionRepositoryImpl
 import com.upn.nutriupn.data.repository.UsuarioRepositoryImpl
+import com.upn.nutriupn.domain.usecase.ActualizarPerfilUseCase
+import com.upn.nutriupn.domain.usecase.CerrarSesionUseCase
 import com.upn.nutriupn.domain.usecase.GetComidasUseCase
 import com.upn.nutriupn.domain.usecase.GetHidratacionUseCase
 import com.upn.nutriupn.domain.usecase.GetUsuarioActivoUseCase
@@ -19,6 +21,8 @@ import com.upn.nutriupn.domain.usecase.SumarAguaUseCase
 import com.upn.nutriupn.presentation.screens.comidas.ComidasViewModel
 import com.upn.nutriupn.presentation.screens.inicio.InicioViewModel
 import com.upn.nutriupn.presentation.screens.login.LoginViewModel
+import com.upn.nutriupn.presentation.screens.onboarding.OnboardingViewModel
+import com.upn.nutriupn.presentation.screens.perfil.PerfilViewModel
 
 /** Inyeccion manual: arma base de datos, repositorios y casos de uso, como en MainActivity del ejemplo sqlite. */
 class AppContainer(context: Context) {
@@ -53,6 +57,20 @@ class AppContainer(context: Context) {
             )
         }
     }
+    val onboardingFactory = viewModelFactory {
+        initializer {
+            OnboardingViewModel(
+                GetUsuarioActivoUseCase(usuarioRepository),
+                ActualizarPerfilUseCase(usuarioRepository)
+            )
+        }
+    }
+    val perfilFactory = viewModelFactory {
+        initializer {
+            PerfilViewModel(
+                GetUsuarioActivoUseCase(usuarioRepository),
+                CerrarSesionUseCase(usuarioRepository)
+            )
+        }
+    }
 }
-
-

@@ -17,7 +17,9 @@ import com.upn.nutriupn.presentation.screens.inicio.InicioViewModel
 import com.upn.nutriupn.presentation.screens.login.LoginScreen
 import com.upn.nutriupn.presentation.screens.login.LoginViewModel
 import com.upn.nutriupn.presentation.screens.onboarding.OnboardingScreen
+import com.upn.nutriupn.presentation.screens.onboarding.OnboardingViewModel
 import com.upn.nutriupn.presentation.screens.perfil.PerfilScreen
+import com.upn.nutriupn.presentation.screens.perfil.PerfilViewModel
 import com.upn.nutriupn.presentation.screens.recordatorios.RecordatoriosScreen
 
 /** Cambia de pestana conservando el estado; Inicio es siempre la raiz despues de iniciar sesion. */
@@ -55,7 +57,9 @@ fun AppNavigation(
             })
         ) { entrada ->
             val desdePerfil = entrada.arguments?.getBoolean("desdePerfil") ?: false
+            val viewModel: OnboardingViewModel = viewModel(factory = contenedor.onboardingFactory)
             OnboardingScreen(
+                viewModel = viewModel,
                 desdePerfil = desdePerfil,
                 onAtras = { navHostController.popBackStack() },
                 onContinuar = {
@@ -93,7 +97,9 @@ fun AppNavigation(
             )
         }
         composable(RutasNav.PERFIL) {
+            val viewModel: PerfilViewModel = viewModel(factory = contenedor.perfilFactory)
             PerfilScreen(
+                viewModel = viewModel,
                 onEditarPerfil = { navHostController.navigate(RutasNav.onboarding(desdePerfil = true)) },
                 onIrRecordatorios = { navHostController.navigate(RutasNav.RECORDATORIOS) },
                 onIrGuias = { navHostController.navegarTab(RutasNav.GUIAS) },
@@ -109,5 +115,3 @@ fun AppNavigation(
         }
     }
 }
-
-
