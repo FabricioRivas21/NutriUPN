@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.upn.nutriupn.AppContainer
 import com.upn.nutriupn.presentation.screens.comidas.ComidasScreen
+import com.upn.nutriupn.presentation.screens.comidas.ComidasViewModel
 import com.upn.nutriupn.presentation.screens.guias.GuiasScreen
 import com.upn.nutriupn.presentation.screens.inicio.InicioScreen
 import com.upn.nutriupn.presentation.screens.inicio.InicioViewModel
@@ -78,7 +79,9 @@ fun AppNavigation(
             )
         }
         composable(RutasNav.COMIDAS) {
+            val viewModel: ComidasViewModel = viewModel(factory = contenedor.comidasFactory)
             ComidasScreen(
+                viewModel = viewModel,
                 onIrPerfil = { navHostController.navegarTab(RutasNav.PERFIL) },
                 onIrRecordatorios = { navHostController.navigate(RutasNav.RECORDATORIOS) }
             )
@@ -106,3 +109,5 @@ fun AppNavigation(
         }
     }
 }
+
+
