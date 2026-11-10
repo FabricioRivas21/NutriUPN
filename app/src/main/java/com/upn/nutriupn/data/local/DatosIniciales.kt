@@ -16,8 +16,8 @@ object DatosIniciales {
         if (existe) return
 
         db.execSQL(
-            """INSERT INTO usuarios (id, nombre, correo, passwordHash, passwordSal, metaAguaMl, metaKcal, avatar, sesionActiva)
-               VALUES (1, ?, ?, ?, ?, 2500, 2100, ?, 0)""",
+            """INSERT INTO usuarios (id, nombre, correo, passwordHash, passwordSal, metaAguaMl, metaKcal, avatar, sesionActiva, peso, altura, edad, nivelActividad)
+               VALUES (1, ?, ?, ?, ?, 2500, 2100, ?, 0, 70.0, 170.0, 25, 'Sedentario')""",
             arrayOf<Any>(
                 "Fabricio Rivas", CORREO_DEMO, Seguridad.hash(PASSWORD_DEMO, SAL_DEMO), SAL_DEMO, "img_avatar_fabricio"
             )

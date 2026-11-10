@@ -31,10 +31,23 @@ class UsuarioRepositoryImpl(private val dao: UsuarioDao) : UsuarioRepository {
                 metaAguaMl = 2500,
                 metaKcal = 2100,
                 avatar = null,
-                sesionActiva = false
+                sesionActiva = false,
+                peso = 0.0,
+                altura = 0.0,
+                edad = 0,
+                nivelActividad = "Sedentario"
             )
         )
         dao.abrirSesion(id.toInt())
         return true
+    }
+
+    // NUEVAS IMPLEMENTACIONES
+    override suspend fun actualizarPerfil(id: Int, peso: Double, altura: Double, edad: Int, nivelActividad: String, metaAguaMl: Int, metaKcal: Int) {
+        dao.actualizarPerfil(id, peso, altura, edad, nivelActividad, metaAguaMl, metaKcal)
+    }
+
+    override suspend fun cerrarSesion() {
+        dao.cerrarSesiones()
     }
 }

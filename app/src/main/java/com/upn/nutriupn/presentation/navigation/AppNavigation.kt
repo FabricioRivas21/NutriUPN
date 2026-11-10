@@ -54,6 +54,13 @@ fun AppNavigation(
             })
         ) { entrada ->
             val desdePerfil = entrada.arguments?.getBoolean("desdePerfil") ?: false
+            // Instanciamos el ViewModel usando la factoría del contenedor
+            val viewModel: com.upn.nutriupn.presentation.screens.onboarding.OnboardingViewModel = viewModel(
+                factory = com.upn.nutriupn.presentation.screens.onboarding.OnboardingViewModel.Factory(
+                    actualizarPerfilUseCase = contenedor.actualizarPerfilUseCase,
+                    usuarioId = 1 // ID por defecto del usuario activo actual
+                )
+            )
             OnboardingScreen(
                 desdePerfil = desdePerfil,
                 onAtras = { navHostController.popBackStack() },
@@ -65,7 +72,8 @@ fun AppNavigation(
                             popUpTo(RutasNav.LOGIN) { inclusive = true }
                         }
                     }
-                }
+                },
+                viewModel = viewModel // Pasamos el ViewModel con su factoría
             )
         }
         composable(RutasNav.INICIO) {
@@ -90,6 +98,13 @@ fun AppNavigation(
             )
         }
         composable(RutasNav.PERFIL) {
+            // Instanciamos el PerfilViewModel usando la factoría del contenedor
+            val viewModel: com.upn.nutriupn.presentation.screens.perfil.PerfilViewModel = viewModel(
+                factory = com.upn.nutriupn.presentation.screens.perfil.PerfilViewModel.Factory(
+                    usuarioRepository = contenedor.usuarioRepository,
+                    cerrarSesionUseCase = contenedor.cerrarSesionUseCase
+                )
+            )
             PerfilScreen(
                 onEditarPerfil = { navHostController.navigate(RutasNav.onboarding(desdePerfil = true)) },
                 onIrRecordatorios = { navHostController.navigate(RutasNav.RECORDATORIOS) },
@@ -98,7 +113,8 @@ fun AppNavigation(
                     navHostController.navigate(RutasNav.LOGIN) {
                         popUpTo(navHostController.graph.id) { inclusive = true }
                     }
-                }
+                },
+                viewModel = viewModel // Pasamos el ViewModel con su factoría
             )
         }
         composable(RutasNav.RECORDATORIOS) {
