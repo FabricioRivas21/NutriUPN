@@ -1,12 +1,27 @@
 package com.upn.nutriupn.presentation.common
 
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
 object Formatos {
-    // El diseno usa una fecha fija de ejemplo
-    const val FECHA_LARGA = "Jueves, 24 de octubre"
-    const val FECHA_CORTA = "Hoy, Jueves 24 Oct"
+    private val localePeru: Locale = Locale.forLanguageTag("es-PE")
+
+    /** Fecha real del dia, ej. "Martes, 10 de noviembre" */
+    val FECHA_LARGA: String
+        get() = SimpleDateFormat("EEEE, d 'de' MMMM", localePeru).format(Date()).primeraMayuscula()
+
+    /** Fecha real del dia, ej. "Hoy, Martes 10 Nov" */
+    val FECHA_CORTA: String
+        get() {
+            val dia = SimpleDateFormat("EEEE d", localePeru).format(Date()).primeraMayuscula()
+            val mes = SimpleDateFormat("MMM", localePeru).format(Date()).replace(".", "").primeraMayuscula()
+            return "Hoy, $dia $mes"
+        }
+
+    private fun String.primeraMayuscula(): String =
+        replaceFirstChar { if (it.isLowerCase()) it.titlecase(localePeru) else it.toString() }
 
     fun miles(valor: Int): String = String.format(Locale.US, "%,d", valor)
 
