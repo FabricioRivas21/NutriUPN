@@ -26,6 +26,20 @@ import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import com.upn.nutriupn.presentation.common.NutriTopBar
+import com.upn.nutriupn.ui.theme.MdOnSurfaceVariant
+import com.upn.nutriupn.ui.theme.MdPrimaryFixed
+import com.upn.nutriupn.ui.theme.MdSurface
+import com.upn.nutriupn.ui.theme.MdSurfaceContainerHigh
+import com.upn.nutriupn.ui.theme.MdSurfaceContainerHighest
+import com.upn.nutriupn.ui.theme.MdSurfaceContainerLow
+import com.upn.nutriupn.ui.theme.MdSurfaceContainerLowest
+import com.upn.nutriupn.ui.theme.MdTertiary
+import com.upn.nutriupn.ui.theme.MdTertiaryContainer
+import com.upn.nutriupn.ui.theme.MdTertiaryFixed
+import com.upn.nutriupn.ui.theme.UpnBlack
+import com.upn.nutriupn.ui.theme.UpnGold
+import com.upn.nutriupn.ui.theme.UpnGoldText
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,19 +52,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 
-private val Amarillo = Color(0xFFFFB900)
-private val Verde = Color(0xFF006B60)
-private val Turquesa = Color(0xFF83EDE0)
-private val Fondo = Color(0xFFF7F8FA)
-private val GrisClaro = Color(0xFFF0F1F3)
-private val GrisTexto = Color(0xFF62646A)
-private val Negro = Color(0xFF171717)
-private val Dorado = Color(0xFF8A6100)
+// Alias a los colores del tema (ui/theme/Color.kt), para que la pantalla siga el diseno comun
+private val Amarillo = UpnGold
+private val Verde = MdTertiary
+private val Turquesa = MdTertiaryContainer
+private val Fondo = MdSurface
+private val GrisClaro = MdSurfaceContainerLow
+private val GrisTexto = MdOnSurfaceVariant
+private val Negro = UpnBlack
+private val Dorado = UpnGoldText
+private val Blanco = MdSurfaceContainerLowest
 
 @Composable
 fun RecordatoriosScreen(
+    viewModel: RecordatoriosViewModel,
     onAtras: () -> Unit
 ) {
+    val estadoAgua by viewModel.estados.collectAsState()
     val contexto = LocalContext.current
 
     val preferencias = remember(contexto) {
@@ -88,17 +106,14 @@ fun RecordatoriosScreen(
         )
     }
 
-    var aguaRegistrada by remember {
-        mutableIntStateOf(
-            preferencias.getInt("agua_registrada", 1000)
-        )
-    }
+    // El agua viene de la misma base que Inicio (antes era un contador aparte)
+    val aguaRegistrada = estadoAgua.consumoAguaMl
 
     var mostrarGuardado by remember {
         mutableStateOf(false)
     }
 
-    val metaAgua = 2500
+    val metaAgua = estadoAgua.metaAguaMl
     val progreso = (aguaRegistrada.toFloat() / metaAgua)
         .coerceIn(0f, 1f)
 
@@ -129,81 +144,16 @@ fun RecordatoriosScreen(
             .fillMaxSize()
             .background(Fondo)
     ) {
-        // ENCABEZADO
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Fondo)
-                .padding(horizontal = 10.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onAtras) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Regresar",
-                    tint = Negro
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .size(29.dp)
-                    .clip(RoundedCornerShape(7.dp))
-                    .background(Negro),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.Default.WaterDrop,
-                    contentDescription = "NutriUPN",
-                    tint = Amarillo,
-                    modifier = Modifier.size(19.dp)
-                )
-            }
-
-            Spacer(Modifier.width(7.dp))
-
-            Column {
-                Text(
-                    "NutriUPN",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Dorado
-                )
-                Text(
-                    "CAMPUS SALUDABLE",
-                    fontSize = 6.sp,
-                    color = GrisTexto
-                )
-            }
-
-            Spacer(Modifier.width(12.dp))
-
-            Text(
-                "Recordatorios Y Notificaciones",
-                modifier = Modifier.weight(1f),
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = Negro,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Surface(
-                color = Dorado,
-                shape = CircleShape
-            ) {
-                Icon(
-                    Icons.Default.Person,
-                    contentDescription = "Perfil",
-                    tint = Color.White,
-                    modifier = Modifier.padding(12.dp)
-                )
-            }
-        }
+        NutriTopBar(
+            titulo = "Recordatorios y notificaciones",
+            supertitulo = "NutriUPN",
+            onAtras = onAtras
+        )
 
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -259,7 +209,7 @@ fun RecordatoriosScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color.White
+                    containerColor = Blanco
                 ),
                 elevation = CardDefaults.cardElevation(3.dp)
             ) {
@@ -306,7 +256,7 @@ fun RecordatoriosScreen(
                     ) {
                         IconoCuadrado(
                             Icons.Default.NotificationsActive,
-                            Color(0xFFFFE1AD),
+                            MdPrimaryFixed,
                             Negro,
                             49
                         )
@@ -315,7 +265,7 @@ fun RecordatoriosScreen(
 
                         Column {
                             Text(
-                                "💧 ¡Hora de hidratarte! Llevas ${formatoLitros(aguaRegistrada)} L de 2.5 L",
+                                "💧 ¡Hora de hidratarte! Llevas ${formatoLitros(aguaRegistrada)} L de ${formatoLitros(metaAgua)} L",
                                 fontSize = 16.sp,
                                 lineHeight = 22.sp,
                                 fontWeight = FontWeight.Bold,
@@ -347,26 +297,16 @@ fun RecordatoriosScreen(
                                 .height(9.dp)
                                 .clip(CircleShape),
                             color = Verde,
-                            trackColor = Color(0xFFE8EAEC)
+                            trackColor = MdSurfaceContainerHigh
                         )
 
                         Button(
-                            onClick = {
-                                aguaRegistrada =
-                                    (aguaRegistrada + 250).coerceAtMost(metaAgua)
-
-                                preferencias.edit()
-                                    .putInt(
-                                        "agua_registrada",
-                                        aguaRegistrada
-                                    )
-                                    .apply()
-                            },
+                            onClick = { viewModel.sumarAgua(250) },
                             enabled = aguaRegistrada < metaAgua,
                             shape = RoundedCornerShape(10.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Verde,
-                                contentColor = Color.White
+                                contentColor = Blanco
                             ),
                             contentPadding = PaddingValues(
                                 horizontal = 11.dp,
@@ -414,14 +354,14 @@ fun RecordatoriosScreen(
 
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 18.dp),
-                        color = Color(0xFFE8EAEC)
+                        color = MdSurfaceContainerHigh
                     )
 
                     FilaInterruptor(
                         titulo = "Recordatorios de comidas",
                         descripcion = "Alertas antes del inicio de tus horarios de Desayuno, Almuerzo y Cena",
                         icono = Icons.Default.LocalDining,
-                        fondoIcono = Color(0xFFFFDFAB),
+                        fondoIcono = MdPrimaryFixed,
                         colorIcono = Negro,
                         activado = comidasActivas,
                         colorActivo = Amarillo,
@@ -596,7 +536,7 @@ fun RecordatoriosScreen(
                     titulo = "Modo Campus Silencioso",
                     descripcion = "Silenciar durante clases y exámenes con selector de horario universitario.",
                     icono = Icons.Default.School,
-                    fondoIcono = Color(0xFFE3E4E7),
+                    fondoIcono = MdSurfaceContainerHigh,
                     colorIcono = GrisTexto,
                     activado = modoSilencioso,
                     colorActivo = Verde,
@@ -663,7 +603,7 @@ fun RecordatoriosScreen(
 
             if (mostrarGuardado) {
                 Surface(
-                    color = Color(0xFFE0F5ED),
+                    color = MdTertiaryFixed,
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Row(
@@ -709,7 +649,7 @@ private fun TarjetaBlanca(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = Blanco
         ),
         elevation = CardDefaults.cardElevation(1.dp)
     ) {
@@ -797,9 +737,9 @@ private fun FilaInterruptor(
             onCheckedChange = onCambio,
             colors = SwitchDefaults.colors(
                 checkedTrackColor = colorActivo,
-                checkedThumbColor = Color.White,
-                uncheckedTrackColor = Color(0xFFDFE2E5),
-                uncheckedThumbColor = Color.White,
+                checkedThumbColor = Blanco,
+                uncheckedTrackColor = MdSurfaceContainerHighest,
+                uncheckedThumbColor = Blanco,
                 uncheckedBorderColor = Color.Transparent
             )
         )

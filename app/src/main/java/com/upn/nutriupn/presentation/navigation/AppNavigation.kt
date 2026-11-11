@@ -12,6 +12,7 @@ import com.upn.nutriupn.AppContainer
 import com.upn.nutriupn.presentation.screens.comidas.ComidasScreen
 import com.upn.nutriupn.presentation.screens.comidas.ComidasViewModel
 import com.upn.nutriupn.presentation.screens.guias.GuiasScreen
+import com.upn.nutriupn.presentation.screens.guias.GuiasViewModel
 import com.upn.nutriupn.presentation.screens.inicio.InicioScreen
 import com.upn.nutriupn.presentation.screens.inicio.InicioViewModel
 import com.upn.nutriupn.presentation.screens.login.LoginScreen
@@ -21,6 +22,7 @@ import com.upn.nutriupn.presentation.screens.onboarding.OnboardingViewModel
 import com.upn.nutriupn.presentation.screens.perfil.PerfilScreen
 import com.upn.nutriupn.presentation.screens.perfil.PerfilViewModel
 import com.upn.nutriupn.presentation.screens.recordatorios.RecordatoriosScreen
+import com.upn.nutriupn.presentation.screens.recordatorios.RecordatoriosViewModel
 
 /** Cambia de pestana conservando el estado; Inicio es siempre la raiz despues de iniciar sesion. */
 fun NavHostController.navegarTab(ruta: String) {
@@ -91,7 +93,9 @@ fun AppNavigation(
             )
         }
         composable(RutasNav.GUIAS) {
+            val viewModel: GuiasViewModel = viewModel(factory = contenedor.guiasFactory)
             GuiasScreen(
+                viewModel = viewModel,
                 onIrPerfil = { navHostController.navegarTab(RutasNav.PERFIL) },
                 onIrRecordatorios = { navHostController.navigate(RutasNav.RECORDATORIOS) }
             )
@@ -111,7 +115,11 @@ fun AppNavigation(
             )
         }
         composable(RutasNav.RECORDATORIOS) {
-            RecordatoriosScreen(onAtras = { navHostController.popBackStack() })
+            val viewModel: RecordatoriosViewModel = viewModel(factory = contenedor.recordatoriosFactory)
+            RecordatoriosScreen(
+                viewModel = viewModel,
+                onAtras = { navHostController.popBackStack() }
+            )
         }
     }
 }

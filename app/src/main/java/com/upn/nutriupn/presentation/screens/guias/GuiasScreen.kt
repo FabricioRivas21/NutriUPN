@@ -40,13 +40,29 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.upn.nutriupn.R
+import com.upn.nutriupn.presentation.common.AvatarUsuario
+import com.upn.nutriupn.presentation.common.CampanaNotificaciones
+import com.upn.nutriupn.presentation.common.NutriTopBar
+import com.upn.nutriupn.ui.theme.BordeTarjeta
+import com.upn.nutriupn.ui.theme.MdOnSurfaceVariant
+import com.upn.nutriupn.ui.theme.MdSurface
+import com.upn.nutriupn.ui.theme.MdSurfaceContainer
+import com.upn.nutriupn.ui.theme.MdSurfaceContainerLowest
+import com.upn.nutriupn.ui.theme.MdTertiary
+import com.upn.nutriupn.ui.theme.MdTertiaryContainer
+import com.upn.nutriupn.ui.theme.UpnBlack
+import com.upn.nutriupn.ui.theme.UpnGold
+import com.upn.nutriupn.ui.theme.UpnGoldText
 
-private val Amarillo = Color(0xFFFFB900)
-private val Verde = Color(0xFF00796B)
-private val Turquesa = Color(0xFF8CEADD)
-private val Fondo = Color(0xFFF7F8FA)
-private val GrisTexto = Color(0xFF665D50)
-private val Negro = Color(0xFF202020)
+// Alias a los colores del tema (ui/theme/Color.kt), para que la pantalla siga el diseno comun
+private val Amarillo = UpnGold
+private val Verde = MdTertiary
+private val Turquesa = MdTertiaryContainer
+private val Fondo = MdSurface
+private val GrisTexto = MdOnSurfaceVariant
+private val Negro = UpnBlack
+private val Blanco = MdSurfaceContainerLowest
+private val DoradoTexto = UpnGoldText
 
 private data class GuiaNutricional(
     val id: Int,
@@ -108,27 +124,18 @@ private val guiasNutriUPN = listOf(
 
 @Composable
 fun GuiasScreen(
+    viewModel: GuiasViewModel,
     onIrPerfil: () -> Unit,
     onIrRecordatorios: () -> Unit
 ) {
-    var busqueda by remember { mutableStateOf("") }
-    var categoria by remember { mutableStateOf("Todos") }
-    var soloFavoritos by remember { mutableStateOf(false) }
-    var guiaAbierta by remember {
-        mutableStateOf<GuiaNutricional?>(null)
-    }
+    val estado by viewModel.estados.collectAsState()
+    val busqueda = estado.busqueda
+    val categoria = estado.categoria
+    val soloFavoritos = estado.soloFavoritos
+    val favoritos = estado.favoritos
+    val guiaAbierta = estado.guiaAbiertaId?.let { id -> guiasNutriUPN.firstOrNull { it.id == id } }
 
-    val favoritos = remember {
-        mutableStateListOf(2, 3)
-    }
-
-    fun cambiarFavorito(id: Int) {
-        if (favoritos.contains(id)) {
-            favoritos.remove(id)
-        } else {
-            favoritos.add(id)
-        }
-    }
+    fun cambiarFavorito(id: Int) = viewModel.alternarFavorito(id)
 
     val categorias = listOf(
         "Todos",
@@ -160,476 +167,417 @@ fun GuiasScreen(
         PantallaLecturaGuia(
             guia = seleccionada,
             esFavorito = favoritos.contains(seleccionada.id),
-            onVolver = { guiaAbierta = null },
+            onVolver = { viewModel.onAbrirGuia(null) },
             onFavorito = { cambiarFavorito(seleccionada.id) }
         )
         return
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Fondo),
-        contentPadding = PaddingValues(
-            start = 16.dp,
-            end = 16.dp,
-            top = 12.dp,
-            bottom = 28.dp
-        ),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
-    ) {
+    Column(Modifier.fillMaxSize().background(Fondo)) {
+        NutriTopBar(
+            titulo = "Guías nutricionales",
+            supertitulo = "NutriUPN",
+            acciones = {
+                CampanaNotificaciones(onIrRecordatorios)
+                AvatarUsuario(estado.usuario?.avatar, onIrPerfil)
+            }
+        )
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 12.dp,
+                bottom = 28.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
 
-        // ENCABEZADO
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    painter = painterResource(
-                        R.drawable.ic_logo_nutriupn
+            // BUSCADOR
+            item {
+                OutlinedTextField(
+                    value = busqueda,
+                    onValueChange = viewModel::onBusqueda,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = {
+                        Text(
+                            "Buscar temas, recetas o consejos",
+                            fontSize = 14.sp
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Search,
+                            contentDescription = "Buscar",
+                            tint = GrisTexto
+                        )
+                    },
+                    trailingIcon = {
+                        Icon(
+                            Icons.Default.FilterList,
+                            contentDescription = "Filtros",
+                            tint = Amarillo,
+                            modifier = Modifier.clickable { viewModel.onLimpiarFiltros() }
+                        )
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = Blanco,
+                        unfocusedContainerColor = Blanco,
+                        focusedBorderColor = Amarillo,
+                        unfocusedBorderColor = BordeTarjeta
+                    )
+                )
+            }
+
+            // CATEGORÍAS
+            item {
+                Row(
+                    modifier = Modifier.horizontalScroll(
+                        rememberScrollState()
                     ),
-                    contentDescription = "Logo NutriUPN",
-                    modifier = Modifier.size(38.dp)
-                )
-
-                Spacer(Modifier.width(10.dp))
-
-                Column(
-                    modifier = Modifier.weight(1f)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        "NUTRIUPN",
-                        fontSize = 11.sp,
-                        color = GrisTexto,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Text(
-                        "Guías Nutricionales",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Negro,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                IconButton(onClick = onIrRecordatorios) {
-                    Icon(
-                        imageVector = Icons.Default.Notifications,
-                        contentDescription = "Recordatorios",
-                        tint = Negro
-                    )
-                }
-
-                IconButton(
-                    onClick = onIrPerfil,
-                    modifier = Modifier
-                        .background(Amarillo, CircleShape)
-                        .size(42.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Person,
-                        contentDescription = "Perfil",
-                        tint = Negro
-                    )
+                    categorias.forEach { opcion ->
+                        FilterChip(
+                            selected = categoria == opcion,
+                            onClick = { viewModel.onCategoria(opcion) },
+                            label = {
+                                Text(
+                                    opcion,
+                                    fontSize = 12.sp
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = Amarillo,
+                                selectedLabelColor = Negro
+                            ),
+                            shape = RoundedCornerShape(20.dp)
+                        )
+                    }
                 }
             }
-        }
 
-        // BUSCADOR
-        item {
-            OutlinedTextField(
-                value = busqueda,
-                onValueChange = { busqueda = it },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = {
-                    Text(
-                        "Buscar temas, recetas o consejos",
-                        fontSize = 14.sp
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        Icons.Default.Search,
-                        contentDescription = "Buscar",
-                        tint = GrisTexto
-                    )
-                },
-                trailingIcon = {
-                    Icon(
-                        Icons.Default.FilterList,
-                        contentDescription = "Filtros",
-                        tint = Amarillo,
-                        modifier = Modifier.clickable {
-                            categoria = "Todos"
-                            soloFavoritos = false
-                        }
-                    )
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(16.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedBorderColor = Amarillo,
-                    unfocusedBorderColor = Color(0xFFE7E7E7)
-                )
-            )
-        }
+            // RECOMENDADO PARA EL CAMPUS
+            if (resultados.any { it.id == 1 }) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "● Recomendado para el Campus",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Negro,
+                            modifier = Modifier.weight(1f)
+                        )
 
-        // CATEGORÍAS
-        item {
-            Row(
-                modifier = Modifier.horizontalScroll(
-                    rememberScrollState()
-                ),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                categorias.forEach { opcion ->
-                    FilterChip(
-                        selected = categoria == opcion,
-                        onClick = {
-                            categoria = opcion
-                            soloFavoritos = false
-                        },
-                        label = {
-                            Text(
-                                opcion,
-                                fontSize = 12.sp
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Amarillo,
-                            selectedLabelColor = Negro
+                        Text(
+                            "SEMANA 12\nUPN",
+                            fontSize = 10.sp,
+                            color = DoradoTexto,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+                item {
+                    val destacada = guiasNutriUPN.first()
+
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Blanco
                         ),
-                        shape = RoundedCornerShape(20.dp)
-                    )
+                        elevation = CardDefaults.cardElevation(3.dp)
+                    ) {
+                        Column {
+                            Box {
+                                Image(
+                                    painter = painterResource(
+                                        destacada.imagen
+                                    ),
+                                    contentDescription = destacada.titulo,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(180.dp),
+                                    contentScale = ContentScale.Crop
+                                )
+
+                                Surface(
+                                    modifier = Modifier
+                                        .align(Alignment.TopStart)
+                                        .padding(12.dp),
+                                    color = Turquesa,
+                                    shape = RoundedCornerShape(20.dp)
+                                ) {
+                                    Text(
+                                        "ODS 3 Salud",
+                                        modifier = Modifier.padding(
+                                            horizontal = 12.dp,
+                                            vertical = 5.dp
+                                        ),
+                                        fontSize = 11.sp,
+                                        color = Verde,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+
+                                BotonFavorito(
+                                    esFavorito = favoritos.contains(1),
+                                    onClick = { cambiarFavorito(1) },
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(10.dp)
+                                )
+                            }
+
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        Icons.Default.AccessTime,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                        tint = DoradoTexto
+                                    )
+
+                                    Spacer(Modifier.width(5.dp))
+
+                                    Text(
+                                        "4 min de lectura",
+                                        fontSize = 12.sp,
+                                        color = GrisTexto
+                                    )
+
+                                    Text(
+                                        "  •  Bienestar UPN",
+                                        fontSize = 12.sp,
+                                        color = Verde
+                                    )
+                                }
+
+                                Text(
+                                    destacada.titulo,
+                                    fontSize = 20.sp,
+                                    lineHeight = 26.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Negro
+                                )
+
+                                Text(
+                                    destacada.descripcion,
+                                    fontSize = 14.sp,
+                                    lineHeight = 21.sp,
+                                    color = GrisTexto,
+                                    maxLines = 3,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+
+                                Button(
+                                    onClick = {
+                                        viewModel.onAbrirGuia(destacada.id)
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(46.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Amarillo,
+                                        contentColor = Negro
+                                    ),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Text(
+                                        "Leer guía completa",
+                                        fontWeight = FontWeight.Bold
+                                    )
+
+                                    Spacer(Modifier.width(8.dp))
+
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.ArrowForward,
+                                        contentDescription = null
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
-        }
 
-        // RECOMENDADO PARA EL CAMPUS
-        if (resultados.any { it.id == 1 }) {
+            // MIS FAVORITOS
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Icon(
+                        Icons.Default.Favorite,
+                        contentDescription = null,
+                        tint = Amarillo
+                    )
+
+                    Spacer(Modifier.width(8.dp))
+
                     Text(
-                        "● Recomendado para el Campus",
-                        fontSize = 18.sp,
+                        "Mis Favoritos",
+                        fontSize = 21.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Negro,
                         modifier = Modifier.weight(1f)
                     )
 
                     Text(
-                        "SEMANA 12\nUPN",
-                        fontSize = 10.sp,
-                        color = Color(0xFF986900),
-                        fontWeight = FontWeight.Bold
+                        if (soloFavoritos)
+                            "Ver todos"
+                        else
+                            "${favoritos.size} guardados",
+                        fontSize = 12.sp,
+                        color = Verde,
+                        modifier = Modifier.clickable {
+                            viewModel.onAlternarSoloFavoritos()
+                        }
                     )
                 }
             }
 
-            item {
-                val destacada = guiasNutriUPN.first()
+            val favoritosVisibles = resultados.filter {
+                it.id != 1 && favoritos.contains(it.id)
+            }
 
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = Color.White
-                    ),
-                    elevation = CardDefaults.cardElevation(3.dp)
-                ) {
-                    Column {
-                        Box {
-                            Image(
-                                painter = painterResource(
-                                    destacada.imagen
-                                ),
-                                contentDescription = destacada.titulo,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(180.dp),
-                                contentScale = ContentScale.Crop
-                            )
-
-                            Surface(
-                                modifier = Modifier
-                                    .align(Alignment.TopStart)
-                                    .padding(12.dp),
-                                color = Turquesa,
-                                shape = RoundedCornerShape(20.dp)
-                            ) {
-                                Text(
-                                    "ODS 3 Salud",
-                                    modifier = Modifier.padding(
-                                        horizontal = 12.dp,
-                                        vertical = 5.dp
-                                    ),
-                                    fontSize = 11.sp,
-                                    color = Verde,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-
-                            BotonFavorito(
-                                esFavorito = favoritos.contains(1),
-                                onClick = { cambiarFavorito(1) },
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(10.dp)
-                            )
-                        }
-
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    Icons.Default.AccessTime,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                    tint = Color(0xFF9B7400)
-                                )
-
-                                Spacer(Modifier.width(5.dp))
-
-                                Text(
-                                    "4 min de lectura",
-                                    fontSize = 12.sp,
-                                    color = GrisTexto
-                                )
-
-                                Text(
-                                    "  •  Bienestar UPN",
-                                    fontSize = 12.sp,
-                                    color = Verde
-                                )
-                            }
-
-                            Text(
-                                destacada.titulo,
-                                fontSize = 20.sp,
-                                lineHeight = 26.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Negro
-                            )
-
-                            Text(
-                                destacada.descripcion,
-                                fontSize = 14.sp,
-                                lineHeight = 21.sp,
-                                color = GrisTexto,
-                                maxLines = 3,
-                                overflow = TextOverflow.Ellipsis
-                            )
-
-                            Button(
-                                onClick = {
-                                    guiaAbierta = destacada
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(46.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Amarillo,
-                                    contentColor = Negro
-                                ),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Text(
-                                    "Leer guía completa",
-                                    fontWeight = FontWeight.Bold
-                                )
-
-                                Spacer(Modifier.width(8.dp))
-
-                                Icon(
-                                    Icons.AutoMirrored.Filled.ArrowForward,
-                                    contentDescription = null
-                                )
-                            }
-                        }
-                    }
+            if (favoritosVisibles.isEmpty()) {
+                item {
+                    Text(
+                        "No hay favoritos en esta categoría.",
+                        fontSize = 13.sp,
+                        color = GrisTexto
+                    )
+                }
+            } else {
+                items(
+                    items = favoritosVisibles,
+                    key = { "favorito_${it.id}" }
+                ) { guia ->
+                    TarjetaFavorita(
+                        guia = guia,
+                        onAbrir = { viewModel.onAbrirGuia(guia.id) },
+                        onFavorito = { cambiarFavorito(guia.id) }
+                    )
                 }
             }
-        }
 
-        // MIS FAVORITOS
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.Default.Favorite,
-                    contentDescription = null,
-                    tint = Amarillo
-                )
-
-                Spacer(Modifier.width(8.dp))
-
-                Text(
-                    "Mis Favoritos",
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
-                )
-
-                Text(
-                    if (soloFavoritos)
-                        "Ver todos"
-                    else
-                        "${favoritos.size} guardados",
-                    fontSize = 12.sp,
-                    color = Verde,
-                    modifier = Modifier.clickable {
-                        soloFavoritos = !soloFavoritos
-                    }
-                )
-            }
-        }
-
-        val favoritosVisibles = resultados.filter {
-            it.id != 1 && favoritos.contains(it.id)
-        }
-
-        if (favoritosVisibles.isEmpty()) {
+            // ARTÍCULOS E INFOGRAFÍAS
             item {
-                Text(
-                    "No hay favoritos en esta categoría.",
-                    fontSize = 13.sp,
-                    color = GrisTexto
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.MenuBook,
+                        contentDescription = null,
+                        tint = Verde
+                    )
+
+                    Spacer(Modifier.width(8.dp))
+
+                    Text(
+                        "Artículos e Infografías",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    Text(
+                        "Ver catálogo",
+                        fontSize = 12.sp,
+                        color = DoradoTexto,
+                        modifier = Modifier.clickable { viewModel.onLimpiarFiltros() }
+                    )
+                }
             }
-        } else {
+
+            val articulos = resultados.filter {
+                it.id != 1 && it !in favoritosVisibles
+            }
+
             items(
-                items = favoritosVisibles,
-                key = { "favorito_${it.id}" }
+                items = articulos,
+                key = { "articulo_${it.id}" }
             ) { guia ->
-                TarjetaFavorita(
+                TarjetaArticulo(
                     guia = guia,
-                    onAbrir = { guiaAbierta = guia },
+                    esFavorito = favoritos.contains(guia.id),
+                    onAbrir = { viewModel.onAbrirGuia(guia.id) },
                     onFavorito = { cambiarFavorito(guia.id) }
                 )
             }
-        }
 
-        // ARTÍCULOS E INFOGRAFÍAS
-        item {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Filled.MenuBook,
-                    contentDescription = null,
-                    tint = Verde
-                )
-
-                Spacer(Modifier.width(8.dp))
-
-                Text(
-                    "Artículos e Infografías",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
-                )
-
-                Text(
-                    "Ver catálogo",
-                    fontSize = 12.sp,
-                    color = Color(0xFF986900),
-                    modifier = Modifier.clickable {
-                        categoria = "Todos"
-                        soloFavoritos = false
-                        busqueda = ""
-                    }
-                )
-            }
-        }
-
-        val articulos = resultados.filter {
-            it.id != 1 && it !in favoritosVisibles
-        }
-
-        items(
-            items = articulos,
-            key = { "articulo_${it.id}" }
-        ) { guia ->
-            TarjetaArticulo(
-                guia = guia,
-                esFavorito = favoritos.contains(guia.id),
-                onAbrir = { guiaAbierta = guia },
-                onFavorito = { cambiarFavorito(guia.id) }
-            )
-        }
-
-        if (resultados.isEmpty()) {
-            item {
-                Text(
-                    "No se encontraron guías con esos filtros.",
-                    color = GrisTexto
-                )
-            }
-        }
-
-        // CONSULTAS
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFFEDEEEF)
-                ),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(
-                        color = Amarillo,
-                        shape = CircleShape
-                    ) {
-                        Icon(
-                            Icons.Default.LocalDining,
-                            contentDescription = null,
-                            modifier = Modifier.padding(12.dp),
-                            tint = Negro
-                        )
-                    }
-
-                    Spacer(Modifier.width(12.dp))
-
-                    Column(
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            "¿Tienes dudas?",
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-
-                        Text(
-                            "Consulta con un profesional de nutrición",
-                            fontSize = 12.sp,
-                            color = GrisTexto
-                        )
-                    }
-
+            if (resultados.isEmpty()) {
+                item {
                     Text(
-                        "Próximamente",
-                        fontSize = 11.sp,
-                        color = Verde
+                        "No se encontraron guías con esos filtros.",
+                        color = GrisTexto
                     )
+                }
+            }
+
+            // CONSULTAS
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MdSurfaceContainer
+                    ),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(
+                            color = Amarillo,
+                            shape = CircleShape
+                        ) {
+                            Icon(
+                                Icons.Default.LocalDining,
+                                contentDescription = null,
+                                modifier = Modifier.padding(12.dp),
+                                tint = Negro
+                            )
+                        }
+
+                        Spacer(Modifier.width(12.dp))
+
+                        Column(
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                "¿Tienes dudas?",
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Text(
+                                "Consulta con un profesional de nutrición",
+                                fontSize = 12.sp,
+                                color = GrisTexto
+                            )
+                        }
+
+                        Text(
+                            "Próximamente",
+                            fontSize = 11.sp,
+                            color = Verde
+                        )
+                    }
                 }
             }
         }
@@ -645,7 +593,7 @@ private fun BotonFavorito(
     Surface(
         modifier = modifier,
         shape = CircleShape,
-        color = Color.White,
+        color = Blanco,
         shadowElevation = 3.dp
     ) {
         IconButton(onClick = onClick) {
@@ -676,7 +624,7 @@ private fun TarjetaFavorita(
             .clickable(onClick = onAbrir),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = Blanco
         ),
         elevation = CardDefaults.cardElevation(1.dp)
     ) {
@@ -757,7 +705,7 @@ private fun TarjetaArticulo(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = Blanco
         ),
         elevation = CardDefaults.cardElevation(2.dp)
     ) {
@@ -777,7 +725,7 @@ private fun TarjetaArticulo(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(12.dp),
-                    color = Color(0xDD303030),
+                    color = Negro.copy(alpha = 0.85f),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
@@ -786,7 +734,7 @@ private fun TarjetaArticulo(
                             horizontal = 12.dp,
                             vertical = 5.dp
                         ),
-                        color = Color.White,
+                        color = Blanco,
                         fontSize = 11.sp
                     )
                 }
@@ -810,7 +758,7 @@ private fun TarjetaArticulo(
                     Icon(
                         Icons.Default.AccessTime,
                         contentDescription = null,
-                        tint = Color(0xFF986900),
+                        tint = DoradoTexto,
                         modifier = Modifier.size(16.dp)
                     )
 
@@ -819,7 +767,7 @@ private fun TarjetaArticulo(
                     Text(
                         "${guia.minutos} min de lectura",
                         fontSize = 12.sp,
-                        color = Color(0xFF986900)
+                        color = DoradoTexto
                     )
 
                     Text(

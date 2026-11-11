@@ -6,21 +6,24 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.upn.nutriupn.data.local.dao.ComidaDao
+import com.upn.nutriupn.data.local.dao.FavoritoDao
 import com.upn.nutriupn.data.local.dao.HidratacionDao
 import com.upn.nutriupn.data.local.dao.UsuarioDao
 import com.upn.nutriupn.data.local.entity.ComidaEntity
+import com.upn.nutriupn.data.local.entity.FavoritoEntity
 import com.upn.nutriupn.data.local.entity.HidratacionEntity
 import com.upn.nutriupn.data.local.entity.UsuarioEntity
 
 @Database(
-    entities = [UsuarioEntity::class, ComidaEntity::class, HidratacionEntity::class],
-    version = 4,
+    entities = [UsuarioEntity::class, ComidaEntity::class, HidratacionEntity::class, FavoritoEntity::class],
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun usuarioDao(): UsuarioDao
     abstract fun comidaDao(): ComidaDao
     abstract fun hidratacionDao(): HidratacionDao
+    abstract fun favoritoDao(): FavoritoDao
 
     companion object {
         @Volatile

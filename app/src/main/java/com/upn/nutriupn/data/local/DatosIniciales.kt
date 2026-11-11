@@ -34,6 +34,8 @@ object DatosIniciales {
                VALUES (1, 'CENA', 'Cena Programada', 'Ensalada tibia con atún', 1170, 0, 0, 0, 0, '', NULL, NULL, 0, 450)"""
         )
         db.execSQL("INSERT OR IGNORE INTO hidratacion (usuarioId, consumoMl) VALUES (1, 1250)")
+        // Las 2 guias favoritas del diseno
+        db.execSQL("INSERT OR IGNORE INTO favoritos (usuarioId, guiaId) VALUES (1, 2), (1, 3)")
     }
 
     private fun comida(
