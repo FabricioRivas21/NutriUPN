@@ -340,7 +340,7 @@ fun RecordatoriosScreen(
                 Column {
                     FilaInterruptor(
                         titulo = "Recordatorios de agua",
-                        descripcion = "Recibe alertas para cumplir tu meta de 2.5 L al día",
+                        descripcion = "Recibe alertas para cumplir tu meta de ${formatoLitros(metaAgua)} L al día",
                         icono = Icons.Default.WaterDrop,
                         fondoIcono = Turquesa,
                         colorIcono = Negro,
