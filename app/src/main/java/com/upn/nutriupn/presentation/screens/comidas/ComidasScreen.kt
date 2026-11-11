@@ -401,7 +401,7 @@ private fun RegistroRapido(
                 placeholder = { Text("ej. Menú universitario: lentejas con huevo montado, ensalada de palta y chicha morada sin azúcar...") },
                 shape = MaterialTheme.shapes.medium
             )
-            Button(onClick = onRegistrar, enabled = !cargando, modifier = Modifier.align(Alignment.End)) {
+            Button(onClick = onRegistrar, enabled = !cargando, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Bolt, null)
                 Spacer(Modifier.width(6.dp))
                 Text(if (cargando) "Registrando…" else "Registrar rápido")
