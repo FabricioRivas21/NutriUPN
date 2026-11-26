@@ -32,7 +32,6 @@ import com.upn.nutriupn.R
 import com.upn.nutriupn.presentation.common.CampoNutri
 import com.upn.nutriupn.presentation.common.IconoCaja
 import com.upn.nutriupn.presentation.common.NutriCard
-import com.upn.nutriupn.presentation.common.Pildora
 import com.upn.nutriupn.presentation.event.LoginEvent
 import com.upn.nutriupn.ui.theme.Espacio
 import com.upn.nutriupn.ui.theme.UpnBlack
@@ -270,6 +269,17 @@ private fun FormularioRegistro(estados: LoginState, onEvento: (LoginEvent) -> Un
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                EtiquetaCampo("Correo")
+                CampoNutri(
+                    valor = estados.correoRegistro,
+                    onCambio = { onEvento(LoginEvent.OnCorreoRegistroChange(it)) },
+                    placeholder = "N00123456@upn.pe",
+                    iconoInicio = Icons.Outlined.Mail,
+                    teclado = KeyboardType.Email,
+                    error = estados.errorCorreo
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 EtiquetaCampo("Nombre completo")
                 CampoNutri(
                     valor = estados.nombreRegistro,
@@ -277,20 +287,6 @@ private fun FormularioRegistro(estados: LoginState, onEvento: (LoginEvent) -> Un
                     placeholder = "Ej. Rodrigo Mendoza",
                     iconoInicio = Icons.Outlined.PersonOutline,
                     error = estados.errorNombre
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { EtiquetaCampo("Correo UPN") }
-                    Pildora("Obligatorio", UpnGold.copy(alpha = 0.3f), UpnDark, forma = MaterialTheme.shapes.extraSmall)
-                }
-                CampoNutri(
-                    valor = estados.correoRegistro,
-                    onCambio = { onEvento(LoginEvent.OnCorreoRegistroChange(it)) },
-                    placeholder = "N00123456@upn.pe",
-                    iconoInicio = Icons.Filled.School,
-                    teclado = KeyboardType.Email,
-                    error = estados.errorCorreo
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -330,8 +326,6 @@ private fun FormularioRegistro(estados: LoginState, onEvento: (LoginEvent) -> Un
                 colors = ButtonDefaults.buttonColors(containerColor = UpnGold, contentColor = UpnBlack)
             ) {
                 Text("Crear cuenta gratuita", style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.width(Espacio.sm))
-                Icon(Icons.Filled.CheckCircle, null, modifier = Modifier.size(18.dp))
             }
         }
     }
