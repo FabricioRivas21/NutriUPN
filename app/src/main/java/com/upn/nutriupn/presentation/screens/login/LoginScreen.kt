@@ -161,7 +161,7 @@ private fun FormularioLogin(estados: LoginState, onEvento: (LoginEvent) -> Unit,
                 BannerError { onEvento(LoginEvent.OnCerrarError) }
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                EtiquetaCampo("Correo institucional o personal")
+                EtiquetaCampo("Correo institucional")
                 CampoNutri(
                     valor = estados.correo,
                     onCambio = { onEvento(LoginEvent.OnCorreoChange(it)) },
