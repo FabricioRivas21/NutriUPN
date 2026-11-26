@@ -3,7 +3,6 @@ package com.upn.nutriupn.data.local
 import java.security.MessageDigest
 import java.security.SecureRandom
 
-/** Las contrasenas nunca se guardan en texto plano en la base local. */
 object Seguridad {
     fun generarSal(): String {
         val bytes = ByteArray(16)

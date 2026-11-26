@@ -24,7 +24,6 @@ import com.upn.nutriupn.presentation.screens.perfil.PerfilViewModel
 import com.upn.nutriupn.presentation.screens.recordatorios.RecordatoriosScreen
 import com.upn.nutriupn.presentation.screens.recordatorios.RecordatoriosViewModel
 
-/** Cambia de pestana conservando el estado; Inicio es siempre la raiz despues de iniciar sesion. */
 fun NavHostController.navegarTab(ruta: String) {
     navigate(ruta) {
         popUpTo(RutasNav.INICIO) { saveState = true }
