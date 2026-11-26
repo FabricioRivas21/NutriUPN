@@ -1,0 +1,8 @@
+{
+  "httpMethod": "POST",
+  "resource": "/usuarios/{usuarioId}/favoritos",
+  "pathParameters": {
+    "usuarioId": "REEMPLAZA_CON_TU_usuarioId"
+  },
+  "body": "{\"guiaId\": \"2\"}"
+}

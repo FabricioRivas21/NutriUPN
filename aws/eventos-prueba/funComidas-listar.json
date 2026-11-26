@@ -1,0 +1,9 @@
+{
+  "httpMethod": "GET",
+  "resource": "/usuarios/{usuarioId}/comidas",
+  "pathParameters": {
+    "usuarioId": "REEMPLAZA_CON_TU_usuarioId"
+  },
+  "queryStringParameters": null,
+  "body": null
+}
