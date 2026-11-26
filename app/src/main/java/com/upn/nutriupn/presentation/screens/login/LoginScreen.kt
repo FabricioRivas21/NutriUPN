@@ -302,22 +302,6 @@ private fun FormularioRegistro(estados: LoginState, onEvento: (LoginEvent) -> Un
                     error = estados.errorPassword
                 )
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.small)
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .padding(Espacio.sm),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Espacio.sm)
-            ) {
-                Icon(Icons.Filled.WaterDrop, null, tint = UpnGoldDark, modifier = Modifier.size(22.dp))
-                Text(
-                    "Registra vasos de agua entre clases y planifica tu menú en cafeterías autorizadas.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-            }
             Button(
                 onClick = { onEvento(LoginEvent.OnRegistrar) },
                 enabled = !estados.cargando,
