@@ -1,30 +1,39 @@
 package com.upn.nutriupn.domain.usecase
 
 class CalcularPlanUseCase {
+
     data class ResultadoPlan(
         val metaAguaMl: Int,
         val metaKcal: Int
     )
 
-    operator fun invoke(peso: Double, altura: Double, edad: Int, nivelActividad: String): ResultadoPlan {
-        // Tu fórmula de agua: 35 ml por kilo
-        val metaAgua = (peso * 35).toInt()
+    operator fun invoke(
+        peso: Double,
+        altura: Double,
+        edad: Int,
+        nivelActividad: String
+    ): ResultadoPlan {
 
-        // Cálculo base de calorías según el nivel de actividad y peso
+        val metaAgua = if (peso > 0) (peso * 35).toInt() else 2500
+
         val factorActividad = when (nivelActividad) {
             "Ligero" -> 1.2
             "Moderado" -> 1.4
             "Activo" -> 1.6
-            else -> 1.1 // Sedentario por defecto
+            else -> 1.1
         }
 
-        // Fórmula básica de TMB corregida
-        val tmbBase = (10 * peso) + (6.25 * altura) - (5 * edad) + 5
-        val metaKcal = (tmbBase * factorActividad).toInt().coerceAtLeast(1500)
+        val metaKcal = if (peso > 0 && altura > 0 && edad > 0) {
+            val tmbBase = (10 * peso) + (6.25 * altura) - (5 * edad) + 5
+            val calculo = (tmbBase * factorActividad).toInt()
+            if (calculo < 1500) 1500 else calculo
+        } else {
+            2100
+        }
 
         return ResultadoPlan(
-            metaAguaMl = if (metaAgua > 0) metaAgua else 2500,
-            metaKcal = if (metaKcal > 0) metaKcal else 2100
+            metaAguaMl = metaAgua,
+            metaKcal = metaKcal
         )
     }
 }
