@@ -42,7 +42,6 @@ class UsuarioRepositoryImpl(private val dao: UsuarioDao) : UsuarioRepository {
         return true
     }
 
-    // NUEVAS IMPLEMENTACIONES
     override suspend fun actualizarPerfil(id: Int, peso: Double, altura: Double, edad: Int, nivelActividad: String, metaAguaMl: Int, metaKcal: Int) {
         dao.actualizarPerfil(id, peso, altura, edad, nivelActividad, metaAguaMl, metaKcal)
     }

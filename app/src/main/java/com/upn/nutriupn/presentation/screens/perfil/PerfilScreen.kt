@@ -84,7 +84,6 @@ fun PerfilScreen(
                 .padding(horizontal = Espacio.margen, vertical = Espacio.md),
             verticalArrangement = Arrangement.spacedBy(Espacio.md)
         ) {
-            // Encabezado con foto, nombre y boton de editar
             NutriCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(Espacio.md), verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -127,7 +126,6 @@ fun PerfilScreen(
                 }
             }
 
-            // Datos del usuario
             Text("Datos del usuario", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             if (!state.perfilCompleto) {
                 Text(
@@ -169,7 +167,6 @@ fun PerfilScreen(
                 )
             }
 
-            // Metas actuales del plan
             Text("Metas actuales del plan", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             MetaCard(
                 titulo = "META DE CALORÍAS",
@@ -187,7 +184,6 @@ fun PerfilScreen(
                 detalle = "~${usuario.metaAguaMl / 250} vasos al día"
             )
 
-            // Opciones y configuracion
             Text("Opciones y configuración", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             NutriCard(Modifier.fillMaxWidth()) {
                 OpcionItem("Recordatorios y notificaciones", "Agua y comidas", Icons.Filled.Notifications, onIrRecordatorios)
@@ -288,6 +284,5 @@ private fun OpcionItem(titulo: String, subtitulo: String, icono: ImageVector, on
     }
 }
 
-/** 68.0 -> "68", 68.5 -> "68.5" */
 private fun numero(valor: Double): String =
     if (valor % 1.0 == 0.0) valor.toInt().toString() else valor.toString()

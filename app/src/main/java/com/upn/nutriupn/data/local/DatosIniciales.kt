@@ -2,10 +2,6 @@ package com.upn.nutriupn.data.local
 
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-/**
- * Cuenta de demostracion y sus datos de Inicio (sin backend todavia), documentada en el README.
- * Se insertan al abrir la base, solo si la cuenta todavia no existe.
- */
 object DatosIniciales {
     private const val CORREO_DEMO = "estudiante@upn.pe"
     private const val PASSWORD_DEMO = "NutriUPN2026"
@@ -34,7 +30,6 @@ object DatosIniciales {
                VALUES (1, 'CENA', 'Cena Programada', 'Ensalada tibia con atún', 1170, 0, 0, 0, 0, '', NULL, NULL, 0, 450)"""
         )
         db.execSQL("INSERT OR IGNORE INTO hidratacion (usuarioId, consumoMl) VALUES (1, 1250)")
-        // Las 2 guias favoritas del diseno
         db.execSQL("INSERT OR IGNORE INTO favoritos (usuarioId, guiaId) VALUES (1, 2), (1, 3)")
     }
 

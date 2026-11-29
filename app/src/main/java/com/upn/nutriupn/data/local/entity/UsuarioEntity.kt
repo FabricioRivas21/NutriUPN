@@ -16,10 +16,10 @@ data class UsuarioEntity(
     val metaKcal: Int,
     val avatar: String?,
     val sesionActiva: Boolean,
-    val peso: Double = 0.0,       // NUEVO
-    val altura: Double = 0.0,     // NUEVO
-    val edad: Int = 0,            // NUEVO
-    val nivelActividad: String = "Sedentario" // NUEVO
+    val peso: Double = 0.0,
+    val altura: Double = 0.0,
+    val edad: Int = 0,
+    val nivelActividad: String = "Sedentario"
 
 
 )
@@ -31,8 +31,8 @@ fun UsuarioEntity.toDomain() = Usuario(
     metaAguaMl = metaAguaMl,
     metaKcal = metaKcal,
     avatar = avatar,
-    peso = peso,       // NUEVO
-    altura = altura,     // NUEVO
-    edad = edad,         // NUEVO
-    nivelActividad = nivelActividad // NUEVO
+    peso = peso,
+    altura = altura,
+    edad = edad,
+    nivelActividad = nivelActividad
 )

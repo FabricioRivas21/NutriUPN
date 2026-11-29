@@ -23,11 +23,9 @@ class OnboardingViewModel(
 
     private val calcularPlan = CalcularPlanUseCase()
 
-    // Se guarda el perfil del usuario que inicio sesion, no de un id fijo
     private var usuarioId: Int? = null
 
     init {
-        // Precarga los datos actuales para que al editar desde Perfil no salgan vacios
         viewModelScope.launch {
             val usuario = getUsuarioActivoUseCase().filterNotNull().first()
             usuarioId = usuario.id
@@ -109,7 +107,6 @@ class OnboardingViewModel(
         }
     }
 
-    /** 68.0 -> "68", 68.5 -> "68.5" */
     private fun numero(valor: Double): String =
         if (valor % 1.0 == 0.0) valor.toInt().toString() else valor.toString()
 }

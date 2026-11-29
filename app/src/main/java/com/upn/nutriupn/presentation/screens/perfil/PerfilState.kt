@@ -7,7 +7,6 @@ data class PerfilState(
     val isLoading: Boolean = false,
     val error: String? = null
 ) {
-    /** Peso (kg) / altura (m)^2. Es null si el perfil aun no tiene peso o altura. */
     val imc: Double?
         get() {
             val u = usuario ?: return null

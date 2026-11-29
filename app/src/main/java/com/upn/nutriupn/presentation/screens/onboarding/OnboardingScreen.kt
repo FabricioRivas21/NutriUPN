@@ -111,7 +111,6 @@ fun OnboardingScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // Metricas corporales
             NutriCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(Espacio.md), verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -154,7 +153,6 @@ fun OnboardingScreen(
                 }
             }
 
-            // Ritmo en el campus (nivel de actividad)
             NutriCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(Espacio.md), verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -176,7 +174,6 @@ fun OnboardingScreen(
                 }
             }
 
-            // Plan personalizado (se recalcula en tiempo real)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.CheckCircle, null, tint = UpnGoldText, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(Espacio.sm))
