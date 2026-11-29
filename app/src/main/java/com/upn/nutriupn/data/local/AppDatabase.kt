@@ -14,7 +14,7 @@ import com.upn.nutriupn.data.local.entity.UsuarioEntity
 
 @Database(
     entities = [UsuarioEntity::class, ComidaEntity::class, HidratacionEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -33,7 +33,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "nutriupn_database"
                 )
-                    // En desarrollo: al subir la version se recrea la base y se vuelve a sembrar
+
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .addCallback(object : Callback() {
                         override fun onOpen(db: SupportSQLiteDatabase) {

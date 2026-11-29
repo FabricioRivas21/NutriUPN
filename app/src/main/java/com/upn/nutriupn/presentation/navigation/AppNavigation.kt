@@ -19,7 +19,7 @@ import com.upn.nutriupn.presentation.screens.onboarding.OnboardingScreen
 import com.upn.nutriupn.presentation.screens.perfil.PerfilScreen
 import com.upn.nutriupn.presentation.screens.recordatorios.RecordatoriosScreen
 
-/** Cambia de pestana conservando el estado; Inicio es siempre la raiz despues de iniciar sesion. */
+
 fun NavHostController.navegarTab(ruta: String) {
     navigate(ruta) {
         popUpTo(RutasNav.INICIO) { saveState = true }
@@ -54,6 +54,13 @@ fun AppNavigation(
             })
         ) { entrada ->
             val desdePerfil = entrada.arguments?.getBoolean("desdePerfil") ?: false
+
+            val viewModel: com.upn.nutriupn.presentation.screens.onboarding.OnboardingViewModel = viewModel(
+                factory = com.upn.nutriupn.presentation.screens.onboarding.OnboardingViewModel.Factory(
+                    actualizarPerfilUseCase = contenedor.actualizarPerfilUseCase,
+                    usuarioId = 1
+                )
+            )
             OnboardingScreen(
                 desdePerfil = desdePerfil,
                 onAtras = { navHostController.popBackStack() },
@@ -65,7 +72,8 @@ fun AppNavigation(
                             popUpTo(RutasNav.LOGIN) { inclusive = true }
                         }
                     }
-                }
+                },
+                viewModel = viewModel
             )
         }
         composable(RutasNav.INICIO) {
@@ -90,6 +98,13 @@ fun AppNavigation(
             )
         }
         composable(RutasNav.PERFIL) {
+
+            val viewModel: com.upn.nutriupn.presentation.screens.perfil.PerfilViewModel = viewModel(
+                factory = com.upn.nutriupn.presentation.screens.perfil.PerfilViewModel.Factory(
+                    usuarioRepository = contenedor.usuarioRepository,
+                    cerrarSesionUseCase = contenedor.cerrarSesionUseCase
+                )
+            )
             PerfilScreen(
                 onEditarPerfil = { navHostController.navigate(RutasNav.onboarding(desdePerfil = true)) },
                 onIrRecordatorios = { navHostController.navigate(RutasNav.RECORDATORIOS) },
@@ -98,7 +113,8 @@ fun AppNavigation(
                     navHostController.navigate(RutasNav.LOGIN) {
                         popUpTo(navHostController.graph.id) { inclusive = true }
                     }
-                }
+                },
+                viewModel = viewModel
             )
         }
         composable(RutasNav.RECORDATORIOS) {

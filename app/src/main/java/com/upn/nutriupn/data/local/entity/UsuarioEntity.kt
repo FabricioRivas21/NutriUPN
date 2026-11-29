@@ -15,7 +15,24 @@ data class UsuarioEntity(
     val metaAguaMl: Int,
     val metaKcal: Int,
     val avatar: String?,
-    val sesionActiva: Boolean
+    val sesionActiva: Boolean,
+    val peso: Double = 0.0,
+    val altura: Double = 0.0,
+    val edad: Int = 0,
+    val nivelActividad: String = "Sedentario"
+
+
 )
 
-fun UsuarioEntity.toDomain() = Usuario(id, nombre, correo, metaAguaMl, metaKcal, avatar)
+fun UsuarioEntity.toDomain() = Usuario(
+    id = id,
+    nombre = nombre,
+    correo = correo,
+    metaAguaMl = metaAguaMl,
+    metaKcal = metaKcal,
+    avatar = avatar,
+    peso = peso,
+    altura = altura,
+    edad = edad,
+    nivelActividad = nivelActividad
+)
