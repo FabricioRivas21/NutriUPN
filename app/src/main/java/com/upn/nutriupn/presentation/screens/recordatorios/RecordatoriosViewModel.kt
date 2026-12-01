@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/** Usa el mismo consumo de agua que Inicio, para que ambas pantallas muestren el mismo dato. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecordatoriosViewModel(
     getUsuarioActivoUseCase: GetUsuarioActivoUseCase,

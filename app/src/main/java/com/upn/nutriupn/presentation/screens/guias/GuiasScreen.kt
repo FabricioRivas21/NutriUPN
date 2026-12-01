@@ -54,7 +54,6 @@ import com.upn.nutriupn.ui.theme.UpnBlack
 import com.upn.nutriupn.ui.theme.UpnGold
 import com.upn.nutriupn.ui.theme.UpnGoldText
 
-// Alias a los colores del tema (ui/theme/Color.kt), para que la pantalla siga el diseno comun
 private val Amarillo = UpnGold
 private val Verde = MdTertiary
 private val Turquesa = MdTertiaryContainer
@@ -195,7 +194,6 @@ fun GuiasScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
 
-            // BUSCADOR
             item {
                 OutlinedTextField(
                     value = busqueda,
@@ -233,7 +231,6 @@ fun GuiasScreen(
                 )
             }
 
-            // CATEGORÍAS
             item {
                 Row(
                     modifier = Modifier.horizontalScroll(
@@ -261,7 +258,6 @@ fun GuiasScreen(
                 }
             }
 
-            // RECOMENDADO PARA EL CAMPUS
             if (resultados.any { it.id == 1 }) {
                 item {
                     Row(
@@ -415,7 +411,6 @@ fun GuiasScreen(
                 }
             }
 
-            // MIS FAVORITOS
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -475,7 +470,6 @@ fun GuiasScreen(
                 }
             }
 
-            // ARTÍCULOS E INFOGRAFÍAS
             item {
                 Row(
                     verticalAlignment = Alignment.CenterVertically
@@ -529,7 +523,6 @@ fun GuiasScreen(
                 }
             }
 
-            // CONSULTAS
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),

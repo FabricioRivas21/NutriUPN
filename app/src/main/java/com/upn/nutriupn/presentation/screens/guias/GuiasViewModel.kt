@@ -26,7 +26,6 @@ class GuiasViewModel(
     val estados: StateFlow<GuiasState> = _estados.asStateFlow()
 
     init {
-        // Los favoritos se leen de Room, asi no se pierden al cambiar de pantalla
         viewModelScope.launch {
             getUsuarioActivoUseCase().filterNotNull().flatMapLatest { usuario ->
                 getFavoritosUseCase(usuario.id).map { favoritos -> usuario to favoritos }

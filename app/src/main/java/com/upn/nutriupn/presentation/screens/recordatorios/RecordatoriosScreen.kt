@@ -52,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 
-// Alias a los colores del tema (ui/theme/Color.kt), para que la pantalla siga el diseno comun
 private val Amarillo = UpnGold
 private val Verde = MdTertiary
 private val Turquesa = MdTertiaryContainer
@@ -106,7 +105,6 @@ fun RecordatoriosScreen(
         )
     }
 
-    // El agua viene de la misma base que Inicio (antes era un contador aparte)
     val aguaRegistrada = estadoAgua.consumoAguaMl
 
     var mostrarGuardado by remember {
@@ -160,7 +158,6 @@ fun RecordatoriosScreen(
         ) {
             Spacer(Modifier.height(6.dp))
 
-            // CENTRO DE ALERTAS
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -204,7 +201,6 @@ fun RecordatoriosScreen(
                 lineHeight = 19.sp
             )
 
-            // TARJETA DE ALERTA DE AGUA
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
@@ -335,7 +331,6 @@ fun RecordatoriosScreen(
                 }
             }
 
-            // ACTIVACIÓN DE RECORDATORIOS
             TarjetaBlanca {
                 Column {
                     FilaInterruptor(
@@ -373,7 +368,6 @@ fun RecordatoriosScreen(
                 }
             }
 
-            // RANGO DE HORAS
             TarjetaBlanca {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -464,7 +458,6 @@ fun RecordatoriosScreen(
                 }
             }
 
-            // FRECUENCIA
             TarjetaBlanca {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -530,7 +523,6 @@ fun RecordatoriosScreen(
                 }
             }
 
-            // CAMPUS SILENCIOSO
             TarjetaBlanca {
                 FilaInterruptor(
                     titulo = "Modo Campus Silencioso",
@@ -560,7 +552,6 @@ fun RecordatoriosScreen(
 
             Spacer(Modifier.height(3.dp))
 
-            // GUARDAR
             Button(
                 onClick = {
                     preferencias.edit()
