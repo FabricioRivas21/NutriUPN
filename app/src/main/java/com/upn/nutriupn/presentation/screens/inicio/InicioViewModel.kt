@@ -43,7 +43,6 @@ class InicioViewModel(
                 val actual = _estados.value
                 val usuario = actual.usuario ?: return
                 if (actual.metaAguaAlcanzada) {
-                    // Ya llego a la meta: no se suma mas agua, solo se avisa
                     _estados.update { it.copy(mostrarAvisoMeta = true) }
                     return
                 }
