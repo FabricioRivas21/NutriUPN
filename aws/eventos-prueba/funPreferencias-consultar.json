@@ -1,0 +1,8 @@
+{
+  "httpMethod": "GET",
+  "resource": "/usuarios/{usuarioId}/preferencias",
+  "pathParameters": {
+    "usuarioId": "REEMPLAZA_CON_TU_usuarioId"
+  },
+  "body": null
+}

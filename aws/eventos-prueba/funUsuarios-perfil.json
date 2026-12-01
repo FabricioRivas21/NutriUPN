@@ -1,0 +1,8 @@
+{
+  "httpMethod": "PUT",
+  "resource": "/usuarios/{usuarioId}",
+  "pathParameters": {
+    "usuarioId": "REEMPLAZA_CON_TU_usuarioId"
+  },
+  "body": "{\"peso\": 70, \"altura\": 170, \"edad\": 25, \"nivelActividad\": \"Sedentario\"}"
+}

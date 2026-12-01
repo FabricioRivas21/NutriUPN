@@ -1,0 +1,6 @@
+{
+  "httpMethod": "POST",
+  "resource": "/usuarios/login",
+  "pathParameters": null,
+  "body": "{\"correo\": \"estudiante@upn.pe\", \"password\": \"NutriUPN2026\"}"
+}

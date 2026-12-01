@@ -1,0 +1,8 @@
+{
+  "httpMethod": "PUT",
+  "resource": "/usuarios/{usuarioId}/preferencias",
+  "pathParameters": {
+    "usuarioId": "REEMPLAZA_CON_TU_usuarioId"
+  },
+  "body": "{\"recordatorioAgua\": true, \"recordatorioComidas\": true, \"horaInicio\": \"08:00\", \"horaFin\": \"20:00\", \"frecuenciaHoras\": 2}"
+}

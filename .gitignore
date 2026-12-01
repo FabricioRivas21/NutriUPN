@@ -33,3 +33,7 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Backend AWS
+aws/url-api.txt
+__pycache__/
