@@ -1,0 +1,8 @@
+{
+  "httpMethod": "POST",
+  "resource": "/usuarios/{usuarioId}/comidas",
+  "pathParameters": {
+    "usuarioId": "REEMPLAZA_CON_TU_usuarioId"
+  },
+  "body": "{\"tipo\": \"DESAYUNO\", \"nombre\": \"Taz\\u00f3n de avena con pl\\u00e1tano\", \"kcal\": 420, \"proteinasG\": 14, \"carbosG\": 66, \"grasasG\": 8}"
+}

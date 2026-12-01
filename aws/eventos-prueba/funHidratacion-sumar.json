@@ -1,0 +1,8 @@
+{
+  "httpMethod": "POST",
+  "resource": "/usuarios/{usuarioId}/hidratacion",
+  "pathParameters": {
+    "usuarioId": "REEMPLAZA_CON_TU_usuarioId"
+  },
+  "body": "{\"ml\": 250}"
+}
