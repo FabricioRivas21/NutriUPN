@@ -16,7 +16,7 @@ import com.upn.nutriupn.data.local.entity.UsuarioEntity
 
 @Database(
     entities = [UsuarioEntity::class, ComidaEntity::class, HidratacionEntity::class, FavoritoEntity::class],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

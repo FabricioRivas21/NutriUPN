@@ -15,13 +15,9 @@ import com.upn.nutriupn.domain.usecase.GetComidasUseCase
 import com.upn.nutriupn.domain.usecase.GetFavoritosUseCase
 import com.upn.nutriupn.domain.usecase.GetHidratacionUseCase
 import com.upn.nutriupn.domain.usecase.GetUsuarioActivoUseCase
-import com.upn.nutriupn.domain.usecase.ActualizarComidaUseCase
-import com.upn.nutriupn.domain.usecase.EliminarComidaUseCase
 import com.upn.nutriupn.domain.usecase.IniciarSesionUseCase
-import com.upn.nutriupn.domain.usecase.RegistrarComidaUseCase
 import com.upn.nutriupn.domain.usecase.RegistrarUsuarioUseCase
 import com.upn.nutriupn.domain.usecase.SumarAguaUseCase
-import com.upn.nutriupn.presentation.screens.comidas.ComidasViewModel
 import com.upn.nutriupn.presentation.screens.guias.GuiasViewModel
 import com.upn.nutriupn.presentation.screens.inicio.InicioViewModel
 import com.upn.nutriupn.presentation.screens.login.LoginViewModel
@@ -40,17 +36,6 @@ class AppContainer(context: Context) {
     val loginFactory = viewModelFactory {
         initializer {
             LoginViewModel(IniciarSesionUseCase(usuarioRepository), RegistrarUsuarioUseCase(usuarioRepository))
-        }
-    }
-    val comidasFactory = viewModelFactory {
-        initializer {
-            ComidasViewModel(
-                GetUsuarioActivoUseCase(usuarioRepository),
-                GetComidasUseCase(comidaRepository),
-                RegistrarComidaUseCase(comidaRepository),
-                ActualizarComidaUseCase(comidaRepository),
-                EliminarComidaUseCase(comidaRepository)
-            )
         }
     }
     val inicioFactory = viewModelFactory {
