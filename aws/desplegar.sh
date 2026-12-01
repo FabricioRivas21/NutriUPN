@@ -3,8 +3,7 @@ set -e
 
 REGION=${AWS_REGION:-us-east-1}
 SUFIJO=${SUFIJO:-}
-API_NOMBRE="NutriUPN-API$SUFIJO"
-ETAPA=dev
+API_NOMBRE="apiNutriUPN$SUFIJO"
 cd "$(dirname "$0")"
 
 ROL_ARN=$(aws iam get-role --role-name LabRole --query 'Role.Arn' --output text)
@@ -70,73 +69,64 @@ crear_lambda funHidratacion  "TABLE_NAME=hidratacion$SUFIJO,USUARIOS_TABLE=usuar
 crear_lambda funFavoritos    "TABLE_NAME=favoritos$SUFIJO"
 crear_lambda funPreferencias "TABLE_NAME=preferencias$SUFIJO"
 
-API_ID=$(aws apigateway get-rest-apis --region $REGION \
-  --query "items[?name=='$API_NOMBRE'].id | [0]" --output text)
+API_ID=$(aws apigatewayv2 get-apis --region $REGION \
+  --query "Items[?Name=='$API_NOMBRE'].ApiId | [0]" --output text)
 if [ "$API_ID" = "None" ] || [ -z "$API_ID" ]; then
-  API_ID=$(aws apigateway create-rest-api --name "$API_NOMBRE" --region $REGION \
-    --endpoint-configuration types=REGIONAL --query id --output text)
+  API_ID=$(aws apigatewayv2 create-api --name "$API_NOMBRE" --protocol-type HTTP --region $REGION \
+    --cors-configuration "AllowOrigins=*,AllowMethods=GET,POST,PUT,DELETE,OPTIONS,AllowHeaders=content-type" \
+    --query ApiId --output text)
   echo "API $API_NOMBRE creada"
 else
   echo "API $API_NOMBRE ya existe, se completa"
 fi
 
-id_recurso() {
-  aws apigateway get-resources --rest-api-id $API_ID --region $REGION --limit 500 \
-    --query "items[?path=='$1'].id | [0]" --output text
-}
-
-crear_recurso() {
-  local padre=$1 parte=$2 ruta=$3
-  local id=$(id_recurso "$ruta")
+integracion() {
+  local lambda_arn="arn:aws:lambda:$REGION:$CUENTA:function:$1$SUFIJO"
+  local id=$(aws apigatewayv2 get-integrations --api-id $API_ID --region $REGION \
+    --query "Items[?IntegrationUri=='$lambda_arn'].IntegrationId | [0]" --output text)
   if [ "$id" = "None" ] || [ -z "$id" ]; then
-    id=$(aws apigateway create-resource --rest-api-id $API_ID --region $REGION \
-      --parent-id $(id_recurso "$padre") --path-part "$parte" --query id --output text)
+    id=$(aws apigatewayv2 create-integration --api-id $API_ID --region $REGION \
+      --integration-type AWS_PROXY --integration-uri "$lambda_arn" \
+      --payload-format-version 2.0 --query IntegrationId --output text)
   fi
   echo $id
 }
 
-crear_metodo() {
-  local ruta=$1 metodo=$2 funcion=$3$SUFIJO
-  local recurso=$(id_recurso "$ruta")
-  local lambda_arn="arn:aws:lambda:$REGION:$CUENTA:function:$funcion"
-  aws apigateway put-method --rest-api-id $API_ID --resource-id $recurso --region $REGION \
-    --http-method $metodo --authorization-type NONE >/dev/null 2>&1 || true
-  aws apigateway put-integration --rest-api-id $API_ID --resource-id $recurso --region $REGION \
-    --http-method $metodo --type AWS_PROXY --integration-http-method POST \
-    --uri "arn:aws:apigateway:$REGION:lambda:path/2015-03-31/functions/$lambda_arn/invocations" >/dev/null
-  echo "  $metodo $ruta -> $funcion"
+crear_ruta() {
+  local clave="$1 $2" funcion=$3
+  local destino="integrations/$(integracion $funcion)"
+  local id=$(aws apigatewayv2 get-routes --api-id $API_ID --region $REGION \
+    --query "Items[?RouteKey=='$clave'].RouteId | [0]" --output text)
+  if [ "$id" = "None" ] || [ -z "$id" ]; then
+    aws apigatewayv2 create-route --api-id $API_ID --region $REGION \
+      --route-key "$clave" --target "$destino" >/dev/null
+  fi
+  echo "  $clave -> $funcion$SUFIJO"
 }
 
-crear_recurso "/" usuarios /usuarios >/dev/null
-crear_recurso /usuarios login /usuarios/login >/dev/null
-crear_recurso /usuarios "{usuarioId}" "/usuarios/{usuarioId}" >/dev/null
-for r in comidas hidratacion favoritos preferencias; do
-  crear_recurso "/usuarios/{usuarioId}" $r "/usuarios/{usuarioId}/$r" >/dev/null
-done
-crear_recurso "/usuarios/{usuarioId}/comidas" "{comidaId}" "/usuarios/{usuarioId}/comidas/{comidaId}" >/dev/null
-crear_recurso "/usuarios/{usuarioId}/favoritos" "{guiaId}" "/usuarios/{usuarioId}/favoritos/{guiaId}" >/dev/null
-
 echo "Endpoints:"
-crear_metodo /usuarios POST funUsuarios
-crear_metodo /usuarios/login POST funUsuarios
-for m in GET PUT DELETE; do crear_metodo "/usuarios/{usuarioId}" $m funUsuarios; done
-for m in GET POST; do crear_metodo "/usuarios/{usuarioId}/comidas" $m funComidas; done
-for m in PUT DELETE; do crear_metodo "/usuarios/{usuarioId}/comidas/{comidaId}" $m funComidas; done
-for m in GET POST; do crear_metodo "/usuarios/{usuarioId}/hidratacion" $m funHidratacion; done
-for m in GET POST; do crear_metodo "/usuarios/{usuarioId}/favoritos" $m funFavoritos; done
-crear_metodo "/usuarios/{usuarioId}/favoritos/{guiaId}" DELETE funFavoritos
-for m in GET PUT; do crear_metodo "/usuarios/{usuarioId}/preferencias" $m funPreferencias; done
+crear_ruta POST /usuarios funUsuarios
+crear_ruta POST /usuarios/login funUsuarios
+for m in GET PUT DELETE; do crear_ruta $m "/usuarios/{usuarioId}" funUsuarios; done
+for m in GET POST; do crear_ruta $m "/usuarios/{usuarioId}/comidas" funComidas; done
+for m in PUT DELETE; do crear_ruta $m "/usuarios/{usuarioId}/comidas/{comidaId}" funComidas; done
+for m in GET POST; do crear_ruta $m "/usuarios/{usuarioId}/hidratacion" funHidratacion; done
+for m in GET POST; do crear_ruta $m "/usuarios/{usuarioId}/favoritos" funFavoritos; done
+crear_ruta DELETE "/usuarios/{usuarioId}/favoritos/{guiaId}" funFavoritos
+for m in GET PUT; do crear_ruta $m "/usuarios/{usuarioId}/preferencias" funPreferencias; done
 
 for f in funUsuarios funComidas funHidratacion funFavoritos funPreferencias; do
   aws lambda add-permission --function-name "$f$SUFIJO" --region $REGION \
     --statement-id "apigateway-$API_ID" --action lambda:InvokeFunction \
     --principal apigateway.amazonaws.com \
-    --source-arn "arn:aws:execute-api:$REGION:$CUENTA:$API_ID/*/*/*" >/dev/null 2>&1 || true
+    --source-arn "arn:aws:execute-api:$REGION:$CUENTA:$API_ID/*" >/dev/null 2>&1 || true
 done
 
-aws apigateway create-deployment --rest-api-id $API_ID --stage-name $ETAPA --region $REGION >/dev/null
+if ! aws apigatewayv2 get-stage --api-id $API_ID --stage-name '$default' --region $REGION >/dev/null 2>&1; then
+  aws apigatewayv2 create-stage --api-id $API_ID --stage-name '$default' --auto-deploy --region $REGION >/dev/null
+fi
 
-URL="https://$API_ID.execute-api.$REGION.amazonaws.com/$ETAPA"
+URL="https://$API_ID.execute-api.$REGION.amazonaws.com"
 echo ""
 echo "Listo. URL base de la API:"
 echo "$URL"
