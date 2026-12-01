@@ -86,7 +86,7 @@ Todas en modo **On-demand**. **PK** = clave de partición, **SK** = clave de ord
 | `funFavoritos` | favoritos | `TABLE_NAME=favoritos` |
 | `funPreferencias` | preferencias | `TABLE_NAME=preferencias` |
 
-Todas siguen la misma estructura: `lambda_handler` lee el **método** (`httpMethod`) y la **ruta** (`resource`) del evento de API Gateway y llama a la función que corresponde. Todas devuelven JSON con CORS habilitado.
+Todas siguen la misma estructura: `lambda_handler` lee el **método** y la **ruta** del evento de API Gateway (`routeKey` en HTTP API, o `httpMethod` y `resource` en REST) y llama a la función que corresponde. Todas devuelven JSON con CORS habilitado.
 
 ### Formato de respuesta
 Todas las respuestas tienen la misma forma, para leerlas en la app con un `ApiResponseDTO<T>`:
@@ -177,31 +177,17 @@ Para **cada** archivo de `lambdas/`:
 6. **Configuración → Variables de entorno → Editar**: agrega `TABLE_NAME` (y `USUARIOS_TABLE` en funHidratacion), según la tabla de la sección 2.
 7. **Probar:** crea un evento de prueba pegando un JSON de `eventos-prueba/` y dale a **Test**. Primero registra un usuario, copia su `usuarioId` y reemplaza `REEMPLAZA_CON_TU_usuarioId` en los demás eventos.
 
-#### Paso 3: crear los endpoints (API Gateway)
-1. **API Gateway → Crear API → API REST → Crear**. Nombre: `NutriUPN-API`.
-2. Crea los **recursos** (botón **Crear recurso**), uno dentro de otro:
-   ```
-   /usuarios
-   /usuarios/login
-   /usuarios/{usuarioId}
-   /usuarios/{usuarioId}/comidas
-   /usuarios/{usuarioId}/comidas/{comidaId}
-   /usuarios/{usuarioId}/hidratacion
-   /usuarios/{usuarioId}/favoritos
-   /usuarios/{usuarioId}/favoritos/{guiaId}
-   /usuarios/{usuarioId}/preferencias
-   ```
-   Marca **CORS** al crear cada recurso.
-3. En cada recurso, **Crear método** según la tabla de la sección 3:
-   - **Tipo de integración:** Función de Lambda.
-   - **Integración de proxy de Lambda: activada** (obligatorio: así la Lambda recibe `httpMethod`, `resource` y `pathParameters`).
-   - Elige la Lambda que corresponde.
-4. **Implementar API → Nueva etapa →** nombre `dev`.
-5. Copia la **URL de invocación**. Tiene esta forma: `https://xxxx.execute-api.us-east-1.amazonaws.com/dev`.
+#### Paso 3: crear los endpoints (API Gateway, HTTP API)
+1. **API Gateway → Crear API → API HTTP → Compilar**. Nombre: `apiNutriUPN`.
+2. En **Integraciones**, agrega las 5 Lambdas (una integración por Lambda).
+3. En **Rutas**, crea cada ruta de la tabla de la sección 3 (por ejemplo `GET /usuarios/{usuarioId}/comidas`) y asóciala a la integración de su Lambda.
+4. Deja la etapa **`$default`** con implementación automática.
+5. En **CORS**: origen `*`, métodos `GET, POST, PUT, DELETE, OPTIONS`, encabezado `content-type`.
+6. Copia la **URL de invocación**. Tiene esta forma: `https://xxxx.execute-api.us-east-1.amazonaws.com`.
 
 #### Paso 4: probar con Postman (o curl)
 ```bash
-API=https://xxxx.execute-api.us-east-1.amazonaws.com/dev
+API=https://xxxx.execute-api.us-east-1.amazonaws.com
 
 # Registrar
 curl -X POST $API/usuarios -H "Content-Type: application/json" \
