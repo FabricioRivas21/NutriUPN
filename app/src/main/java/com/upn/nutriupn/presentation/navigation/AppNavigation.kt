@@ -2,6 +2,7 @@ package com.upn.nutriupn.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -84,7 +85,7 @@ fun AppNavigation(
             )
         }
         composable(RutasNav.COMIDAS) {
-            val viewModel: ComidasViewModel = viewModel(factory = contenedor.comidasFactory)
+            val viewModel: ComidasViewModel = hiltViewModel()
             ComidasScreen(
                 viewModel = viewModel,
                 onIrPerfil = { navHostController.navegarTab(RutasNav.PERFIL) },

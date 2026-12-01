@@ -8,25 +8,30 @@ import com.upn.nutriupn.domain.usecase.EliminarComidaUseCase
 import com.upn.nutriupn.domain.usecase.GetComidasUseCase
 import com.upn.nutriupn.domain.usecase.GetUsuarioActivoUseCase
 import com.upn.nutriupn.domain.usecase.RegistrarComidaUseCase
+import com.upn.nutriupn.domain.usecase.SincronizarComidasUseCase
 import com.upn.nutriupn.presentation.event.ComidasEvent
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.concurrent.CancellationException
+import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class ComidasViewModel(
+@HiltViewModel
+class ComidasViewModel @Inject constructor(
     getUsuarioActivoUseCase: GetUsuarioActivoUseCase,
     getComidasUseCase: GetComidasUseCase,
     private val registrarComidaUseCase: RegistrarComidaUseCase,
     private val actualizarComidaUseCase: ActualizarComidaUseCase,
-    private val eliminarComidaUseCase: EliminarComidaUseCase
+    private val eliminarComidaUseCase: EliminarComidaUseCase,
+    private val sincronizarComidasUseCase: SincronizarComidasUseCase
 ) : ViewModel() {
     private val _estados = MutableStateFlow(ComidasState())
     val estados: StateFlow<ComidasState> = _estados.asStateFlow()
@@ -43,6 +48,12 @@ class ComidasViewModel(
                         actual.copy(usuario = usuario, comidas = comidas, cargando = false)
                     }
                 }
+        }
+        viewModelScope.launch {
+            getUsuarioActivoUseCase()
+                .filterNotNull()
+                .distinctUntilChangedBy { it.id }
+                .collect { usuario -> sincronizarComidasUseCase(usuario) }
         }
     }
 
@@ -111,23 +122,23 @@ class ComidasViewModel(
                     else -> {
                         _estados.update { it.copy(cargando = true, mensajeError = null, mensajeExito = null) }
                         viewModelScope.launch {
-                            try {
-                                val nutrientes = EstimadorNutricional.estimar(descripcion)
-                                registrarComidaUseCase(
-                                    Comida(
-                                        usuarioId = usuario.id,
-                                        tipo = actual.comidaSeleccionada,
-                                        nombre = descripcion,
-                                        resumen = descripcion.take(80),
-                                        horaMinutos = com.upn.nutriupn.presentation.common.Formatos.minutosActuales(),
-                                        kcal = nutrientes.kcal,
-                                        proteinasG = nutrientes.proteinasG,
-                                        carbosG = nutrientes.carbosG,
-                                        grasasG = nutrientes.grasasG,
-                                        detalle = "Estimación local aproximada",
-                                        completada = true
-                                    )
-                                )
+                            val nutrientes = EstimadorNutricional.estimar(descripcion)
+                            registrarComidaUseCase(
+                                Comida(
+                                    usuarioId = usuario.id,
+                                    tipo = actual.comidaSeleccionada,
+                                    nombre = descripcion,
+                                    resumen = descripcion.take(80),
+                                    horaMinutos = com.upn.nutriupn.presentation.common.Formatos.minutosActuales(),
+                                    kcal = nutrientes.kcal,
+                                    proteinasG = nutrientes.proteinasG,
+                                    carbosG = nutrientes.carbosG,
+                                    grasasG = nutrientes.grasasG,
+                                    detalle = "Estimación local aproximada",
+                                    completada = true
+                                ),
+                                usuario.correo
+                            ).onSuccess {
                                 _estados.update {
                                     it.copy(
                                         descripcionRapida = "",
@@ -136,8 +147,7 @@ class ComidasViewModel(
                                         mensajeError = null
                                     )
                                 }
-                            } catch (error: Exception) {
-                                if (error is CancellationException) throw error
+                            }.onFailure {
                                 _estados.update {
                                     it.copy(cargando = false, mensajeError = "No se pudo guardar la comida. Intenta nuevamente.")
                                 }
@@ -202,27 +212,28 @@ class ComidasViewModel(
             else -> {
                 _estados.update { it.copy(cargando = true, mensajeError = null) }
                 viewModelScope.launch {
-                    try {
-                        val comida = Comida(
-                            id = actual.comidaEditandoId ?: 0,
-                            usuarioId = usuario.id,
-                            tipo = actual.tipoNuevaComida,
-                            nombre = nombre,
-                            resumen = nombre,
-                            horaMinutos = actual.comidas.firstOrNull { it.id == actual.comidaEditandoId }?.horaMinutos
-                                ?: com.upn.nutriupn.presentation.common.Formatos.minutosActuales(),
-                            kcal = kcal,
-                            proteinasG = proteinas,
-                            carbosG = carbos,
-                            grasasG = grasas,
-                            detalle = actual.comidas.firstOrNull { it.id == actual.comidaEditandoId }?.detalle
-                                ?: "Registrado manualmente",
-                            imagen = actual.comidas.firstOrNull { it.id == actual.comidaEditandoId }?.imagen,
-                            imagenResumen = actual.comidas.firstOrNull { it.id == actual.comidaEditandoId }?.imagenResumen,
-                            completada = true
-                        )
-                        if (actual.comidaEditandoId == null) registrarComidaUseCase(comida)
-                        else actualizarComidaUseCase(comida)
+                    val original = actual.comidas.firstOrNull { it.id == actual.comidaEditandoId }
+                    val comida = Comida(
+                        id = actual.comidaEditandoId ?: 0,
+                        usuarioId = usuario.id,
+                        tipo = actual.tipoNuevaComida,
+                        nombre = nombre,
+                        resumen = nombre,
+                        horaMinutos = original?.horaMinutos
+                            ?: com.upn.nutriupn.presentation.common.Formatos.minutosActuales(),
+                        kcal = kcal,
+                        proteinasG = proteinas,
+                        carbosG = carbos,
+                        grasasG = grasas,
+                        detalle = original?.detalle ?: "Registrado manualmente",
+                        imagen = original?.imagen,
+                        imagenResumen = original?.imagenResumen,
+                        completada = true,
+                        remotoId = original?.remotoId
+                    )
+                    val resultado = if (actual.comidaEditandoId == null) registrarComidaUseCase(comida, usuario.correo)
+                    else actualizarComidaUseCase(comida, usuario.correo)
+                    resultado.onSuccess {
                         _estados.update {
                             it.copy(
                                 mostrarFormularioAgregar = false,
@@ -238,8 +249,7 @@ class ComidasViewModel(
                                 mensajeError = null
                             )
                         }
-                    } catch (error: Exception) {
-                        if (error is CancellationException) throw error
+                    }.onFailure {
                         _estados.update {
                             it.copy(cargando = false, mensajeError = "No se pudo guardar la comida. Intenta nuevamente.")
                         }
@@ -253,6 +263,7 @@ class ComidasViewModel(
 
     private fun eliminarComida() {
         val actual = _estados.value
+        val usuario = actual.usuario ?: return
         val id = actual.comidaEditandoId ?: return
         val comida = actual.comidas.firstOrNull { it.id == id } ?: run {
             _estados.update { it.copy(mostrarConfirmarEliminar = false, mensajeError = "No se encontró esa comida.") }
@@ -261,8 +272,7 @@ class ComidasViewModel(
         if (actual.cargando) return
         _estados.update { it.copy(cargando = true, mensajeError = null) }
         viewModelScope.launch {
-            try {
-                eliminarComidaUseCase(comida)
+            eliminarComidaUseCase(comida, usuario.correo).onSuccess {
                 _estados.update {
                     it.copy(
                         cargando = false,
@@ -273,8 +283,7 @@ class ComidasViewModel(
                         mensajeError = null
                     )
                 }
-            } catch (error: Exception) {
-                if (error is CancellationException) throw error
+            }.onFailure {
                 _estados.update { it.copy(cargando = false, mensajeError = "No se pudo eliminar la comida.") }
             }
         }

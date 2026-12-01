@@ -15,4 +15,6 @@ class ComidaRepositoryImpl(private val dao: ComidaDao) : ComidaRepository {
     override suspend fun insertarComida(comida: Comida) = dao.registrarComida(comida.toEntity())
     override suspend fun actualizarComida(comida: Comida) = dao.actualizarComida(comida.toEntity())
     override suspend fun eliminarComida(comida: Comida) = dao.eliminarComida(comida.toEntity())
+
+    override suspend fun getRemotoIds(usuarioId: Int): List<String> = dao.getRemotoIds(usuarioId)
 }

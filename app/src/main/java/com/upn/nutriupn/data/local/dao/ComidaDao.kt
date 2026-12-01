@@ -24,6 +24,9 @@ interface ComidaDao {
     @Delete
     suspend fun eliminarComida(comida: ComidaEntity)
 
+    @Query("SELECT remotoId FROM comidas WHERE usuarioId = :usuarioId AND remotoId IS NOT NULL")
+    suspend fun getRemotoIds(usuarioId: Int): List<String>
+
     @Query("DELETE FROM comidas WHERE usuarioId = :usuarioId AND tipo = :tipo AND completada = 0")
     suspend fun eliminarPendientes(usuarioId: Int, tipo: String)
 

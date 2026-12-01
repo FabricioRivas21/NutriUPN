@@ -16,7 +16,9 @@ import androidx.navigation.compose.rememberNavController
 import com.upn.nutriupn.presentation.common.AppScaffold
 import com.upn.nutriupn.presentation.navigation.AppNavigation
 import com.upn.nutriupn.ui.theme.NutriUPNTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

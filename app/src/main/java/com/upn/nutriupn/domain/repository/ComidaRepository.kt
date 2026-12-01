@@ -8,4 +8,5 @@ interface ComidaRepository {
     suspend fun insertarComida(comida: Comida)
     suspend fun actualizarComida(comida: Comida)
     suspend fun eliminarComida(comida: Comida)
+    suspend fun getRemotoIds(usuarioId: Int): List<String>
 }

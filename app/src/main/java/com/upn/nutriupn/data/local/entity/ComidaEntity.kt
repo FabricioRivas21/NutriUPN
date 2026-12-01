@@ -22,15 +22,16 @@ data class ComidaEntity(
     val imagen: String?,
     val imagenResumen: String?,
     val completada: Boolean,
-    val metaKcal: Int
+    val metaKcal: Int,
+    val remotoId: String? = null
 )
 
 fun ComidaEntity.toDomain() = Comida(
     id, usuarioId, TipoComida.valueOf(tipo), nombre, resumen, horaMinutos, kcal, proteinasG,
-    carbosG, grasasG, detalle, imagen, imagenResumen, completada, metaKcal
+    carbosG, grasasG, detalle, imagen, imagenResumen, completada, metaKcal, remotoId
 )
 
 fun Comida.toEntity() = ComidaEntity(
     id, usuarioId, tipo.name, nombre, resumen, horaMinutos, kcal, proteinasG,
-    carbosG, grasasG, detalle, imagen, imagenResumen, completada, metaKcal
+    carbosG, grasasG, detalle, imagen, imagenResumen, completada, metaKcal, remotoId
 )

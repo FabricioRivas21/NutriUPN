@@ -22,5 +22,6 @@ data class Comida(
     val imagen: String? = null,
     val imagenResumen: String? = imagen,
     val completada: Boolean = true,
-    val metaKcal: Int = 0
+    val metaKcal: Int = 0,
+    val remotoId: String? = null
 )
