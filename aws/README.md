@@ -11,6 +11,8 @@ App / Postman ──HTTP──▶ API Gateway ──▶ Lambda (Python) ──�
 |---|---|
 | `lambdas/` | Las 5 funciones Lambda (una por tabla) |
 | `eventos-prueba/` | Eventos JSON para el botón **Test** de cada Lambda |
+| `desplegar.sh` | Crea tablas, Lambdas y API de una sola vez desde CloudShell |
+| `probar.sh` | Llama a los endpoints ya desplegados con curl |
 
 ---
 
@@ -86,6 +88,26 @@ Todas en modo **On-demand**. **PK** = clave de partición, **SK** = clave de ord
 
 Todas siguen la misma estructura: `lambda_handler` lee el **método** (`httpMethod`) y la **ruta** (`resource`) del evento de API Gateway y llama a la función que corresponde. Todas devuelven JSON con CORS habilitado.
 
+### Formato de respuesta
+Todas las respuestas tienen la misma forma, para leerlas en la app con un `ApiResponseDTO<T>`:
+
+```json
+{ "success": true, "message": "Operación exitosa", "data": { ... } }
+```
+
+Las listas vienen dentro de `data.items`:
+
+```json
+{ "success": true, "message": "Operación exitosa",
+  "data": { "fecha": "2026-12-01", "totalKcal": 1100, "items": [ { "comidaId": "...", "tipo": "DESAYUNO" } ] } }
+```
+
+Si algo falla, `success` es `false`, `message` explica el error y `data` es `null`:
+
+```json
+{ "success": false, "message": "Comida no encontrada", "data": null }
+```
+
 ---
 
 ## 3. Endpoints (API Gateway)
@@ -111,11 +133,26 @@ Todas siguen la misma estructura: `lambda_handler` lee el **método** (`httpMeth
 
 ---
 
-## 4. Despliegue paso a paso (AWS Academy – Learner Lab)
+## 4. Despliegue (AWS Academy – Learner Lab)
 
 Antes de empezar: en el Learner Lab haz clic en **Start Lab**, espera a que el círculo esté en verde y entra con **AWS**. Trabaja en la región **us-east-1 (Norte de Virginia)**.
 
-### Paso 1: crear las 5 tablas
+### Opción rápida: CloudShell
+1. En la consola, abre **CloudShell** (abajo a la izquierda).
+2. **Acciones → Cargar archivo** y sube la carpeta `aws` comprimida en `aws.zip`.
+3. Ejecuta:
+   ```bash
+   unzip -o aws.zip && cd aws
+   bash desplegar.sh
+   ```
+   Para usar nombres con tu código (ej. `usuarios23858`, `funUsuarios23858`): `SUFIJO=23858 bash desplegar.sh`.
+4. Al final imprime la **URL base**. Pruébala con `bash probar.sh`.
+
+El script se puede volver a correr: si algo ya existe, lo reutiliza y actualiza el código de las Lambdas.
+
+### Opción manual (consola)
+
+#### Paso 1: crear las 5 tablas
 1. Entra a **DynamoDB → Tablas → Crear tabla**.
 2. Crea cada tabla con estas claves (todas **String**):
 
@@ -128,7 +165,7 @@ Antes de empezar: en el Learner Lab haz clic en **Start Lab**, espera a que el c
    | `preferencias` | `usuarioId` | — |
 3. En **Configuración de la tabla**, elige **Personalizar** → **Bajo demanda** (On-demand). Luego **Crear tabla**.
 
-### Paso 2: crear las 5 Lambdas
+#### Paso 2: crear las 5 Lambdas
 Para **cada** archivo de `lambdas/`:
 1. **Lambda → Crear función → Crear desde cero**.
 2. **Nombre:** igual que el archivo, sin `.py` (ej. `funUsuarios`). **Tiempo de ejecución:** Python 3.12 (o el más nuevo).
@@ -138,7 +175,7 @@ Para **cada** archivo de `lambdas/`:
 6. **Configuración → Variables de entorno → Editar**: agrega `TABLE_NAME` (y `USUARIOS_TABLE` en funHidratacion), según la tabla de la sección 2.
 7. **Probar:** crea un evento de prueba pegando un JSON de `eventos-prueba/` y dale a **Test**. Primero registra un usuario, copia su `usuarioId` y reemplaza `REEMPLAZA_CON_TU_usuarioId` en los demás eventos.
 
-### Paso 3: crear los endpoints (API Gateway)
+#### Paso 3: crear los endpoints (API Gateway)
 1. **API Gateway → Crear API → API REST → Crear**. Nombre: `NutriUPN-API`.
 2. Crea los **recursos** (botón **Crear recurso**), uno dentro de otro:
    ```
@@ -160,7 +197,7 @@ Para **cada** archivo de `lambdas/`:
 4. **Implementar API → Nueva etapa →** nombre `dev`.
 5. Copia la **URL de invocación**. Tiene esta forma: `https://xxxx.execute-api.us-east-1.amazonaws.com/dev`.
 
-### Paso 4: probar con Postman (o curl)
+#### Paso 4: probar con Postman (o curl)
 ```bash
 API=https://xxxx.execute-api.us-east-1.amazonaws.com/dev
 
@@ -193,4 +230,4 @@ curl $API/usuarios/<usuarioId>/comidas
 pip install boto3 "moto[dynamodb]"
 python aws/pruebas/test_lambdas.py
 ```
-Cubre 33 casos: registro, login, metas, comidas por fecha, tope de agua y reinicio diario, favoritos y preferencias.
+Cubre 33 casos (y revisa que todas las respuestas tengan `success`, `message` y `data`): registro, login, metas, comidas por fecha, tope de agua y reinicio diario, favoritos y preferencias.

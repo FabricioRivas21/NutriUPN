@@ -36,16 +36,23 @@ def get_timestamp():
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
 
 
-def respuesta(status, cuerpo):
+def respuesta(status, cuerpo, mensaje="Operación exitosa"):
+    # Mismo formato para todas las respuestas: {success, message, data}
+    if status >= 400:
+        extra = dict(cuerpo)
+        contenido = {"success": False, "message": extra.pop("error", "Error"), "data": None}
+        contenido.update(extra)
+    else:
+        contenido = {"success": True, "message": mensaje, "data": cuerpo}
     return {
         "statusCode": status,
         "headers": {
             "Content-Type": "application/json",
             "Access-Control-Allow-Origin": "*",
             "Access-Control-Allow-Headers": "Content-Type",
-            "Access-Control-Allow-Methods": "GET,PUT,OPTIONS"
+            "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS"
         },
-        "body": json.dumps(cuerpo, cls=DecimalEncoder, ensure_ascii=False)
+        "body": json.dumps(contenido, cls=DecimalEncoder, ensure_ascii=False)
     }
 
 

@@ -24,16 +24,23 @@ def get_timestamp():
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
 
 
-def respuesta(status, cuerpo):
+def respuesta(status, cuerpo, mensaje="Operación exitosa"):
+    # Mismo formato para todas las respuestas: {success, message, data}
+    if status >= 400:
+        extra = dict(cuerpo)
+        contenido = {"success": False, "message": extra.pop("error", "Error"), "data": None}
+        contenido.update(extra)
+    else:
+        contenido = {"success": True, "message": mensaje, "data": cuerpo}
     return {
         "statusCode": status,
         "headers": {
             "Content-Type": "application/json",
             "Access-Control-Allow-Origin": "*",
             "Access-Control-Allow-Headers": "Content-Type",
-            "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS"
+            "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS"
         },
-        "body": json.dumps(cuerpo, cls=DecimalEncoder, ensure_ascii=False)
+        "body": json.dumps(contenido, cls=DecimalEncoder, ensure_ascii=False)
     }
 
 
@@ -55,7 +62,7 @@ def metodo_y_ruta(event):
 def listar(usuario_id):
     resultado = tablaFavoritos.query(KeyConditionExpression=Key("usuarioId").eq(usuario_id))
     favoritos = resultado.get("Items", [])
-    return respuesta(200, {"total": len(favoritos), "favoritos": favoritos})
+    return respuesta(200, {"total": len(favoritos), "items": favoritos})
 
 
 def agregar(usuario_id, body):
@@ -76,7 +83,7 @@ def quitar(usuario_id, guia_id):
     if not tablaFavoritos.get_item(Key=clave).get("Item"):
         return respuesta(404, {"error": "Esa guía no está en tus favoritos"})
     tablaFavoritos.delete_item(Key=clave)
-    return respuesta(200, {"mensaje": "Favorito eliminado", "guiaId": guia_id})
+    return respuesta(200, {"guiaId": guia_id}, "Favorito eliminado")
 
 
 def lambda_handler(event, context):

@@ -31,7 +31,14 @@ def get_timestamp():
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3] + 'Z'
 
 
-def respuesta(status, cuerpo):
+def respuesta(status, cuerpo, mensaje="Operación exitosa"):
+    # Mismo formato para todas las respuestas: {success, message, data}
+    if status >= 400:
+        extra = dict(cuerpo)
+        contenido = {"success": False, "message": extra.pop("error", "Error"), "data": None}
+        contenido.update(extra)
+    else:
+        contenido = {"success": True, "message": mensaje, "data": cuerpo}
     return {
         "statusCode": status,
         "headers": {
@@ -40,7 +47,7 @@ def respuesta(status, cuerpo):
             "Access-Control-Allow-Headers": "Content-Type",
             "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS"
         },
-        "body": json.dumps(cuerpo, cls=DecimalEncoder, ensure_ascii=False)
+        "body": json.dumps(contenido, cls=DecimalEncoder, ensure_ascii=False)
     }
 
 
@@ -169,7 +176,7 @@ def actualizar_perfil(usuario_id, body):
 
 def eliminar(usuario_id):
     tablaUsuarios.delete_item(Key={"usuarioId": usuario_id})
-    return respuesta(200, {"mensaje": "Usuario eliminado", "usuarioId": usuario_id})
+    return respuesta(200, {"usuarioId": usuario_id}, "Usuario eliminado")
 
 
 def lambda_handler(event, context):

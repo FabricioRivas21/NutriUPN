@@ -37,7 +37,14 @@ def ahora_lima():
     return datetime.now(HORA_LIMA)
 
 
-def respuesta(status, cuerpo):
+def respuesta(status, cuerpo, mensaje="Operación exitosa"):
+    # Mismo formato para todas las respuestas: {success, message, data}
+    if status >= 400:
+        extra = dict(cuerpo)
+        contenido = {"success": False, "message": extra.pop("error", "Error"), "data": None}
+        contenido.update(extra)
+    else:
+        contenido = {"success": True, "message": mensaje, "data": cuerpo}
     return {
         "statusCode": status,
         "headers": {
@@ -46,7 +53,7 @@ def respuesta(status, cuerpo):
             "Access-Control-Allow-Headers": "Content-Type",
             "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS"
         },
-        "body": json.dumps(cuerpo, cls=DecimalEncoder, ensure_ascii=False)
+        "body": json.dumps(contenido, cls=DecimalEncoder, ensure_ascii=False)
     }
 
 
@@ -83,7 +90,7 @@ def listar(usuario_id, query):
     )
     comidas = sorted(resultado.get("Items", []), key=lambda c: c.get("hora", ""))
     total_kcal = sum(int(c.get("kcal", 0)) for c in comidas)
-    return respuesta(200, {"fecha": fecha, "totalKcal": total_kcal, "comidas": comidas})
+    return respuesta(200, {"fecha": fecha, "totalKcal": total_kcal, "items": comidas})
 
 
 def registrar(usuario_id, body):
@@ -163,7 +170,7 @@ def eliminar(usuario_id, comida_id):
     if not tablaComidas.get_item(Key=clave).get("Item"):
         return respuesta(404, {"error": "Comida no encontrada"})
     tablaComidas.delete_item(Key=clave)
-    return respuesta(200, {"mensaje": "Comida eliminada", "comidaId": comida_id})
+    return respuesta(200, {"comidaId": comida_id}, "Comida eliminada")
 
 
 def lambda_handler(event, context):

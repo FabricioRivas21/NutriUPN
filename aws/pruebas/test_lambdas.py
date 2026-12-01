@@ -21,7 +21,13 @@ def ev(metodo, recurso, params=None, body=None, query=None):
 
 def call(mod, *a, **k):
     r = mod.lambda_handler(ev(*a, **k), None)
-    return r["statusCode"], json.loads(r["body"])
+    b = json.loads(r["body"])
+    assert "success" in b and "message" in b and "data" in b, b
+    if b["success"]:
+        datos = dict(b["data"]) if isinstance(b["data"], dict) else {"valor": b["data"]}
+        datos["mensaje"] = b["message"]
+        return r["statusCode"], datos
+    return r["statusCode"], b
 
 
 fallos = 0
@@ -70,9 +76,9 @@ with mock_aws():
     call(C, "POST", "/usuarios/{usuarioId}/comidas", {"usuarioId": uid}, {"tipo": "ALMUERZO", "nombre": "Pollo", "kcal": 680})
     call(C, "POST", "/usuarios/{usuarioId}/comidas", {"usuarioId": uid}, {"tipo": "CENA", "nombre": "Ayer", "kcal": 300, "fecha": "2020-01-01", "hora": "19:30"})
     s, b = call(C, "GET", "/usuarios/{usuarioId}/comidas", {"usuarioId": uid})
-    check("listar hoy = 2 comidas, 1100 kcal", s == 200 and len(b["comidas"]) == 2 and b["totalKcal"] == 1100, b)
+    check("listar hoy = 2 comidas, 1100 kcal", s == 200 and len(b["items"]) == 2 and b["totalKcal"] == 1100, b)
     s, b = call(C, "GET", "/usuarios/{usuarioId}/comidas", {"usuarioId": uid}, query={"fecha": "2020-01-01"})
-    check("listar otra fecha = 1", s == 200 and len(b["comidas"]) == 1, b)
+    check("listar otra fecha = 1", s == 200 and len(b["items"]) == 1, b)
     s, b = call(C, "POST", "/usuarios/{usuarioId}/comidas", {"usuarioId": uid}, {"tipo": "BRUNCH", "nombre": "x"})
     check("tipo invalido 400", s == 400, b)
     s, b = call(C, "PUT", "/usuarios/{usuarioId}/comidas/{comidaId}", {"usuarioId": uid, "comidaId": cid}, {"kcal": 450, "nombre": "Avena"})
@@ -89,7 +95,7 @@ with mock_aws():
         s, b = call(H, "POST", "/usuarios/{usuarioId}/hidratacion", {"usuarioId": uid}, {"ml": 500})
     check("agua 2000", b["consumoMl"] == 2000 and not b["metaAlcanzada"], b)
     s, b = call(H, "POST", "/usuarios/{usuarioId}/hidratacion", {"usuarioId": uid}, {"ml": 500})
-    check("agua tope en meta + mensaje", b["consumoMl"] == 2450 and b["metaAlcanzada"] and "mensaje" in b, b)
+    check("agua tope en meta + mensaje", b["consumoMl"] == 2450 and b["metaAlcanzada"] and b["mensaje"] == "La meta diaria ha sido alcanzada", b)
     s, b = call(H, "POST", "/usuarios/{usuarioId}/hidratacion", {"usuarioId": uid}, {"ml": 250})
     check("agua ya alcanzada no suma", b["consumoMl"] == 2450 and b["mensaje"] == "La meta diaria ha sido alcanzada", b)
     s, b = call(H, "POST", "/usuarios/{usuarioId}/hidratacion", {"usuarioId": uid}, {"ml": 0})
