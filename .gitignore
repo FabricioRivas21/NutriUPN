@@ -36,3 +36,4 @@ google-services.json
 
 # Backend AWS
 aws/url-api.txt
+__pycache__/
