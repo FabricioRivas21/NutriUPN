@@ -4,7 +4,6 @@ import com.upn.nutriupn.domain.model.Comida
 import com.upn.nutriupn.domain.model.TipoComida
 import com.upn.nutriupn.domain.model.Usuario
 
-/** Estado visible de la pantalla de registro de comidas. */
 data class ComidasState(
     val usuario: Usuario? = null,
     val comidas: List<Comida> = emptyList(),

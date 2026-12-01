@@ -3,7 +3,6 @@ package com.upn.nutriupn.presentation.screens.comidas
 import java.text.Normalizer
 import java.util.Locale
 
-/** Estimación de porciones estándar mediante palabras clave; no sustituye un análisis nutricional clínico. */
 internal object EstimadorNutricional {
     data class Resultado(val kcal: Int, val proteinasG: Int, val carbosG: Int, val grasasG: Int)
 

@@ -2,7 +2,6 @@ package com.upn.nutriupn.presentation.event
 
 import com.upn.nutriupn.domain.model.TipoComida
 
-/** Acciones que el usuario puede realizar en la pantalla de registro de comidas. */
 sealed interface ComidasEvent {
     data class OnSeleccionarComida(val comida: TipoComida) : ComidasEvent
     data class OnBuscarAlimentoChange(val consulta: String) : ComidasEvent
