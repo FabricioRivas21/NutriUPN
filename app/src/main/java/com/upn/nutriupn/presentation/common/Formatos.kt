@@ -8,11 +8,9 @@ import java.util.Locale
 object Formatos {
     private val localePeru: Locale = Locale.forLanguageTag("es-PE")
 
-    /** Fecha real del dia, ej. "Martes, 10 de noviembre" */
     val FECHA_LARGA: String
         get() = SimpleDateFormat("EEEE, d 'de' MMMM", localePeru).format(Date()).primeraMayuscula()
 
-    /** Fecha real del dia, ej. "Hoy, Martes 10 Nov" */
     val FECHA_CORTA: String
         get() {
             val dia = SimpleDateFormat("EEEE d", localePeru).format(Date()).primeraMayuscula()
@@ -25,7 +23,6 @@ object Formatos {
 
     fun miles(valor: Int): String = String.format(Locale.US, "%,d", valor)
 
-    /** 1250 -> "1.25", 2500 -> "2.5", 1000 -> "1" */
     fun litros(ml: Int): String =
         String.format(Locale.US, "%.2f", ml / 1000.0).trimEnd('0').trimEnd('.')
 

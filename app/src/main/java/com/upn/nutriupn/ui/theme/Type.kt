@@ -35,21 +35,20 @@ private fun jakarta(size: Int, weight: FontWeight, line: Int, spacing: Double = 
     lineHeight = line.sp, letterSpacing = spacing.em
 )
 
-// Cada estilo corresponde a un token de tipografia del DESIGN.md
 val Typography = Typography(
-    displayLarge = outfit(44, FontWeight.ExtraBold, 52, -0.03),     // display-lg
-    displayMedium = outfit(32, FontWeight.ExtraBold, 40, -0.02),    // display-lg-mobile
-    displaySmall = outfit(26, FontWeight.Bold, 34, -0.01),          // headline-lg-mobile
-    headlineLarge = outfit(32, FontWeight.Bold, 40, -0.02),         // headline-lg
-    headlineMedium = outfit(24, FontWeight.SemiBold, 32, -0.01),    // headline-md
-    headlineSmall = outfit(20, FontWeight.SemiBold, 28),            // headline-sm
-    titleLarge = outfit(26, FontWeight.Bold, 34, -0.01),            // headline-lg-mobile
-    titleMedium = jakarta(18, FontWeight.SemiBold, 26),             // title-md
-    titleSmall = jakarta(14, FontWeight.Bold, 20, 0.01),            // label-lg
-    bodyLarge = jakarta(16, FontWeight.Normal, 24),                 // body-lg
-    bodyMedium = jakarta(14, FontWeight.Normal, 22),                // body-md
-    bodySmall = jakarta(12, FontWeight.Normal, 18),                 // body-sm
-    labelLarge = jakarta(14, FontWeight.Bold, 20, 0.01),            // label-lg
-    labelMedium = jakarta(12, FontWeight.SemiBold, 16, 0.02),       // label-md
-    labelSmall = jakarta(11, FontWeight.SemiBold, 14, 0.04)         // label-sm
+    displayLarge = outfit(44, FontWeight.ExtraBold, 52, -0.03),
+    displayMedium = outfit(32, FontWeight.ExtraBold, 40, -0.02),
+    displaySmall = outfit(26, FontWeight.Bold, 34, -0.01),
+    headlineLarge = outfit(32, FontWeight.Bold, 40, -0.02),
+    headlineMedium = outfit(24, FontWeight.SemiBold, 32, -0.01),
+    headlineSmall = outfit(20, FontWeight.SemiBold, 28),
+    titleLarge = outfit(26, FontWeight.Bold, 34, -0.01),
+    titleMedium = jakarta(18, FontWeight.SemiBold, 26),
+    titleSmall = jakarta(14, FontWeight.Bold, 20, 0.01),
+    bodyLarge = jakarta(16, FontWeight.Normal, 24),
+    bodyMedium = jakarta(14, FontWeight.Normal, 22),
+    bodySmall = jakarta(12, FontWeight.Normal, 18),
+    labelLarge = jakarta(14, FontWeight.Bold, 20, 0.01),
+    labelMedium = jakarta(12, FontWeight.SemiBold, 16, 0.02),
+    labelSmall = jakarta(11, FontWeight.SemiBold, 14, 0.04)
 )

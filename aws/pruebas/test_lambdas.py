@@ -50,7 +50,6 @@ with mock_aws():
     F = importlib.import_module("funFavoritos")
     P = importlib.import_module("funPreferencias")
 
-    # Usuarios
     s, b = call(U, "POST", "/usuarios", body={"nombre": "Fabricio Rivas", "correo": "N00123456@upn.pe", "password": "NutriUPN2026"})
     check("registro 201", s == 201 and "passwordHash" not in b, b); uid = b.get("usuarioId")
     s, b = call(U, "POST", "/usuarios", body={"nombre": "X", "correo": "n00123456@upn.pe", "password": "NutriUPN2026"})
@@ -70,7 +69,6 @@ with mock_aws():
     s, b = call(U, "GET", "/usuarios/{usuarioId}", {"usuarioId": "nope"})
     check("get usuario 404", s == 404, b)
 
-    # Comidas
     s, b = call(C, "POST", "/usuarios/{usuarioId}/comidas", {"usuarioId": uid}, {"tipo": "desayuno", "nombre": "Avena con platano", "kcal": 420, "proteinasG": 14})
     check("comida 201", s == 201 and b["tipo"] == "DESAYUNO" and b["kcal"] == 420, b); cid = b.get("comidaId")
     call(C, "POST", "/usuarios/{usuarioId}/comidas", {"usuarioId": uid}, {"tipo": "ALMUERZO", "nombre": "Pollo", "kcal": 680})
@@ -88,7 +86,6 @@ with mock_aws():
     s, b = call(C, "DELETE", "/usuarios/{usuarioId}/comidas/{comidaId}", {"usuarioId": uid, "comidaId": cid})
     check("eliminar de nuevo 404", s == 404, b)
 
-    # Hidratacion
     s, b = call(H, "GET", "/usuarios/{usuarioId}/hidratacion", {"usuarioId": uid})
     check("agua inicial 0 de 2450", s == 200 and b["consumoMl"] == 0 and b["metaAguaMl"] == 2450, b)
     for _ in range(4):
@@ -103,7 +100,6 @@ with mock_aws():
     s, b = call(H, "GET", "/usuarios/{usuarioId}/hidratacion", {"usuarioId": uid}, query={"fecha": "2020-01-01"})
     check("otro dia = 0 (reinicio diario)", b["consumoMl"] == 0, b)
 
-    # Favoritos
     call(F, "POST", "/usuarios/{usuarioId}/favoritos", {"usuarioId": uid}, {"guiaId": 2})
     s, b = call(F, "POST", "/usuarios/{usuarioId}/favoritos", {"usuarioId": uid}, {"guiaId": "3"})
     check("favorito 201", s == 201, b)
@@ -112,7 +108,6 @@ with mock_aws():
     s, b = call(F, "DELETE", "/usuarios/{usuarioId}/favoritos/{guiaId}", {"usuarioId": uid, "guiaId": "2"})
     check("quitar favorito", s == 200, b)
 
-    # Preferencias
     s, b = call(P, "GET", "/usuarios/{usuarioId}/preferencias", {"usuarioId": uid})
     check("preferencias por defecto", s == 200 and b["frecuenciaHoras"] == 2, b)
     s, b = call(P, "PUT", "/usuarios/{usuarioId}/preferencias", {"usuarioId": uid}, {"frecuenciaHoras": 3, "recordatorioComidas": False, "horaInicio": "07:00"})
@@ -122,7 +117,6 @@ with mock_aws():
     s, b = call(P, "GET", "/usuarios/{usuarioId}/preferencias", {"usuarioId": uid})
     check("persisten", b["frecuenciaHoras"] == 3 and b["horaInicio"] == "07:00", b)
 
-    # Varios
     s, b = call(U, "GET", "/otra", {})
     check("ruta desconocida 404", s == 404, b)
     r = U.lambda_handler({"httpMethod": "POST", "resource": "/usuarios", "body": "{malo"}, None)

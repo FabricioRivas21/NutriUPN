@@ -30,7 +30,6 @@ interface ComidaDao {
     @Query("DELETE FROM comidas WHERE usuarioId = :usuarioId AND tipo = :tipo AND completada = 0")
     suspend fun eliminarPendientes(usuarioId: Int, tipo: String)
 
-    /** Una comida registrada reemplaza a la programada (pendiente) de ese tipo. */
     @Transaction
     suspend fun registrarComida(comida: ComidaEntity) {
         eliminarPendientes(comida.usuarioId, comida.tipo)

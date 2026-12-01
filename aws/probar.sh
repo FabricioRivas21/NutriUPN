@@ -1,5 +1,4 @@
 #!/bin/bash
-# Prueba rápida de la API ya desplegada. Uso: bash probar.sh
 cd "$(dirname "$0")"
 API=${API:-$(cat url-api.txt)}
 CORREO="prueba$RANDOM@upn.pe"

@@ -45,7 +45,6 @@ private val NutriColorScheme = lightColorScheme(
     surfaceContainerHighest = MdSurfaceContainerHighest
 )
 
-// rounded del DESIGN.md: sm 4, DEFAULT 8, md 12, lg 16, xl 24
 private val NutriShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(8.dp),
@@ -54,7 +53,6 @@ private val NutriShapes = Shapes(
     extraLarge = RoundedCornerShape(24.dp)
 )
 
-// spacing del DESIGN.md
 object Espacio {
     val xs = 4.dp
     val sm = 8.dp
@@ -64,7 +62,6 @@ object Espacio {
     val margen = 16.dp
 }
 
-// El DESIGN.md solo define tema claro, por eso no hay esquema oscuro ni color dinamico.
 @Composable
 fun NutriUPNTheme(content: @Composable () -> Unit) {
     MaterialTheme(

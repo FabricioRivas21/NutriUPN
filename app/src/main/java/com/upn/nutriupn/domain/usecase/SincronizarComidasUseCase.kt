@@ -5,7 +5,6 @@ import com.upn.nutriupn.domain.repository.ComidaRemotaRepository
 import com.upn.nutriupn.domain.repository.ComidaRepository
 import javax.inject.Inject
 
-/** Trae de AWS las comidas de hoy que todavía no están guardadas en el celular. */
 class SincronizarComidasUseCase @Inject constructor(
     private val repository: ComidaRepository,
     private val remotaRepository: ComidaRemotaRepository

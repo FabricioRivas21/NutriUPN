@@ -10,7 +10,6 @@ class RegistrarComidaUseCase @Inject constructor(
     private val remotaRepository: ComidaRemotaRepository
 ) {
     suspend operator fun invoke(comida: Comida, correo: String): Result<Unit> = runCatching {
-        // Si no hay conexión con AWS, la comida igual se guarda en el celular
         val remotoId = remotaRepository.registrarComida(correo, comida).getOrNull()
         repository.insertarComida(comida.copy(remotoId = remotoId))
     }

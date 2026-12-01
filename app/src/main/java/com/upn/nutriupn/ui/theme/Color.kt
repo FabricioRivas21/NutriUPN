@@ -2,7 +2,6 @@ package com.upn.nutriupn.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Tokens de nutriupn_campus_vitality/DESIGN.md
 val MdSurface = Color(0xFFF8F9FB)
 val MdSurfaceDim = Color(0xFFD8DADC)
 val MdSurfaceBright = Color(0xFFF8F9FB)
@@ -51,7 +50,6 @@ val MdBackground = Color(0xFFF8F9FB)
 val MdOnBackground = Color(0xFF191C1E)
 val MdSurfaceVariant = Color(0xFFE0E3E5)
 
-// Colores de marca que el DESIGN.md nombra y los code.html usan directamente
 val UpnGold = Color(0xFFFFB800)
 val UpnGoldDark = Color(0xFFE6A600)
 val UpnGoldText = Color(0xFFB88400)
@@ -60,7 +58,6 @@ val UpnDark = Color(0xFF1E2022)
 val UpnBlack = Color(0xFF121212)
 val BordeTarjeta = Color(0xCCE2E8F0)
 
-// Azules de hidratacion usados en las pantallas 2 y 3
 val AguaFixed = Color(0xFFC9E6FF)
 val AguaOnFixed = Color(0xFF001E2F)
 val AguaOnFixedVariant = Color(0xFF004C6E)

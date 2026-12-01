@@ -23,7 +23,6 @@ import com.upn.nutriupn.presentation.screens.inicio.InicioViewModel
 import com.upn.nutriupn.presentation.screens.login.LoginViewModel
 import com.upn.nutriupn.presentation.screens.recordatorios.RecordatoriosViewModel
 
-/** Inyeccion manual: arma base de datos, repositorios y casos de uso, como en MainActivity del ejemplo sqlite. */
 class AppContainer(context: Context) {
     private val database = AppDatabase.getDatabase(context)
     val usuarioRepository = UsuarioRepositoryImpl(database.usuarioDao())

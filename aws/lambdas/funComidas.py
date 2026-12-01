@@ -9,7 +9,6 @@ import boto3
 from boto3.dynamodb.conditions import Key, Attr
 
 
-# Inicializar Dynamo
 dynamodb = boto3.resource('dynamodb')
 TABLE_NAME = os.environ.get("TABLE_NAME", "comidas")
 tablaComidas = dynamodb.Table(TABLE_NAME)
@@ -22,7 +21,6 @@ FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 HORA = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 
-# Helper para serializar tipos de datos de DynamoDB (Decimal, etc.)
 class DecimalEncoder(json.JSONEncoder):
     def default(self, obj):
         if isinstance(obj, Decimal):
@@ -39,7 +37,6 @@ def ahora_lima():
 
 
 def respuesta(status, cuerpo, mensaje="Operación exitosa"):
-    # Mismo formato para todas las respuestas: {success, message, data}
     if status >= 400:
         extra = dict(cuerpo)
         contenido = {"success": False, "message": extra.pop("error", "Error"), "data": None}
@@ -66,7 +63,6 @@ def leer_body(event):
 
 
 def metodo_y_ruta(event):
-    # API Gateway REST (v1) o HTTP API (v2)
     if "routeKey" in event:
         metodo, ruta = event["routeKey"].split(" ", 1)
         return metodo, ruta
@@ -176,7 +172,6 @@ def eliminar(usuario_id, comida_id):
 
 def lambda_handler(event, context):
     metodo, ruta = metodo_y_ruta(event)
-    # La app usa el correo institucional como usuarioId
     params = {k: unquote(v) for k, v in (event.get("pathParameters") or {}).items()}
     query = event.get("queryStringParameters") or {}
 

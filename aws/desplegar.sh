@@ -1,8 +1,4 @@
 #!/bin/bash
-# Crea las tablas, las Lambdas y la API de NutriUPN en el Learner Lab.
-# Uso (desde CloudShell, dentro de la carpeta aws/):
-#   bash desplegar.sh            -> nombres normales (usuarios, funUsuarios...)
-#   SUFIJO=23858 bash desplegar.sh -> usuarios23858, funUsuarios23858...
 set -e
 
 REGION=${AWS_REGION:-us-east-1}
@@ -15,7 +11,6 @@ ROL_ARN=$(aws iam get-role --role-name LabRole --query 'Role.Arn' --output text)
 CUENTA=$(aws sts get-caller-identity --query Account --output text)
 echo "Usando el rol LabRole en $REGION"
 
-# ---------- 1. Tablas ----------
 crear_tabla() {
   local nombre=$1$SUFIJO pk=$2 sk=$3
   if aws dynamodb describe-table --table-name "$nombre" --region $REGION >/dev/null 2>&1; then
@@ -44,7 +39,6 @@ for t in usuarios comidas hidratacion favoritos preferencias; do
   aws dynamodb wait table-exists --table-name "$t$SUFIJO" --region $REGION
 done
 
-# ---------- 2. Lambdas ----------
 crear_lambda() {
   local archivo=$1 nombre=$1$SUFIJO variables=$2
   local tmp=$(mktemp -d)
@@ -76,7 +70,6 @@ crear_lambda funHidratacion  "TABLE_NAME=hidratacion$SUFIJO,USUARIOS_TABLE=usuar
 crear_lambda funFavoritos    "TABLE_NAME=favoritos$SUFIJO"
 crear_lambda funPreferencias "TABLE_NAME=preferencias$SUFIJO"
 
-# ---------- 3. API Gateway (REST) ----------
 API_ID=$(aws apigateway get-rest-apis --region $REGION \
   --query "items[?name=='$API_NOMBRE'].id | [0]" --output text)
 if [ "$API_ID" = "None" ] || [ -z "$API_ID" ]; then
@@ -134,7 +127,6 @@ for m in GET POST; do crear_metodo "/usuarios/{usuarioId}/favoritos" $m funFavor
 crear_metodo "/usuarios/{usuarioId}/favoritos/{guiaId}" DELETE funFavoritos
 for m in GET PUT; do crear_metodo "/usuarios/{usuarioId}/preferencias" $m funPreferencias; done
 
-# Permiso para que API Gateway pueda invocar cada Lambda
 for f in funUsuarios funComidas funHidratacion funFavoritos funPreferencias; do
   aws lambda add-permission --function-name "$f$SUFIJO" --region $REGION \
     --statement-id "apigateway-$API_ID" --action lambda:InvokeFunction \

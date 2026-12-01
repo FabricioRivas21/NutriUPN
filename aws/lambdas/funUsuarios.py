@@ -10,7 +10,6 @@ import boto3
 from boto3.dynamodb.conditions import Key, Attr
 
 
-# Inicializar Dynamo
 dynamodb = boto3.resource('dynamodb')
 TABLE_NAME = os.environ.get("TABLE_NAME", "usuarios")
 tablaUsuarios = dynamodb.Table(TABLE_NAME)
@@ -19,7 +18,6 @@ CORREO_UPN = re.compile(r"^[a-z0-9._%+-]+@upn\.pe$")
 NIVELES = {"Sedentario": 1.1, "Ligero": 1.2, "Moderado": 1.4, "Activo": 1.6}
 
 
-# Helper para serializar tipos de datos de DynamoDB (Decimal, etc.)
 class DecimalEncoder(json.JSONEncoder):
     def default(self, obj):
         if isinstance(obj, Decimal):
@@ -32,7 +30,6 @@ def get_timestamp():
 
 
 def respuesta(status, cuerpo, mensaje="Operación exitosa"):
-    # Mismo formato para todas las respuestas: {success, message, data}
     if status >= 400:
         extra = dict(cuerpo)
         contenido = {"success": False, "message": extra.pop("error", "Error"), "data": None}
@@ -59,7 +56,6 @@ def leer_body(event):
 
 
 def metodo_y_ruta(event):
-    # API Gateway REST (v1) o HTTP API (v2)
     if "routeKey" in event:
         metodo, ruta = event["routeKey"].split(" ", 1)
         return metodo, ruta

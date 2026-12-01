@@ -7,7 +7,6 @@ import boto3
 from boto3.dynamodb.conditions import Key, Attr
 
 
-# Inicializar Dynamo
 dynamodb = boto3.resource('dynamodb')
 TABLE_NAME = os.environ.get("TABLE_NAME", "hidratacion")
 USUARIOS_TABLE = os.environ.get("USUARIOS_TABLE", "usuarios")
@@ -20,7 +19,6 @@ FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 META_POR_DEFECTO = 2500
 
 
-# Helper para serializar tipos de datos de DynamoDB (Decimal, etc.)
 class DecimalEncoder(json.JSONEncoder):
     def default(self, obj):
         if isinstance(obj, Decimal):
@@ -37,7 +35,6 @@ def hoy_lima():
 
 
 def respuesta(status, cuerpo, mensaje="Operación exitosa"):
-    # Mismo formato para todas las respuestas: {success, message, data}
     if status >= 400:
         extra = dict(cuerpo)
         contenido = {"success": False, "message": extra.pop("error", "Error"), "data": None}
@@ -64,7 +61,6 @@ def leer_body(event):
 
 
 def metodo_y_ruta(event):
-    # API Gateway REST (v1) o HTTP API (v2)
     if "routeKey" in event:
         metodo, ruta = event["routeKey"].split(" ", 1)
         return metodo, ruta
@@ -90,7 +86,6 @@ def estado(usuario_id, fecha, consumo, meta):
 
 
 def consultar(usuario_id, query):
-    # Cada dia es un registro distinto: el contador "se reinicia" a las 00:00
     fecha = (query or {}).get("fecha") or hoy_lima()
     if not FECHA.match(fecha):
         return respuesta(400, {"error": "La fecha debe tener el formato AAAA-MM-DD"})

@@ -16,7 +16,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import com.upn.nutriupn.ui.theme.UpnGold
 
-/** Campo del diseno: fondo suave sin borde; al enfocarse se vuelve blanco con borde dorado. */
 @Composable
 fun CampoNutri(
     valor: String,

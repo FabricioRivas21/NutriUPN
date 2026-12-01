@@ -3,7 +3,6 @@ package com.upn.nutriupn.presentation.common
 import androidx.annotation.DrawableRes
 import com.upn.nutriupn.R
 
-/** Traduce el nombre guardado en Room al drawable (los ids de R cambian entre compilaciones). */
 @DrawableRes
 fun imagenPorNombre(nombre: String?): Int? = when (nombre) {
     "img_avatar_fabricio" -> R.drawable.img_avatar_fabricio

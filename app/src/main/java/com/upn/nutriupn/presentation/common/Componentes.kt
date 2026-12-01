@@ -46,7 +46,6 @@ import com.upn.nutriupn.ui.theme.BordeTarjeta
 import com.upn.nutriupn.ui.theme.Espacio
 import com.upn.nutriupn.ui.theme.UpnGold
 
-/** Tarjeta nivel 1 del DESIGN.md: superficie blanca, borde fino y sombra sutil. */
 @Composable
 fun NutriCard(
     modifier: Modifier = Modifier,
@@ -67,7 +66,6 @@ fun NutriCard(
     }
 }
 
-/** Etiqueta tipo pildora para ODS 3, kcal, estados, etc. */
 @Composable
 fun Pildora(
     texto: String,
@@ -100,7 +98,6 @@ fun PuntoColor(color: Color, tamano: Dp = 8.dp) {
     Box(Modifier.size(tamano).background(color, CircleShape))
 }
 
-/** Icono dentro de un contenedor redondeado. */
 @Composable
 fun IconoCaja(
     icono: ImageVector,
@@ -118,7 +115,6 @@ fun IconoCaja(
     }
 }
 
-/** Foto de drawable por nombre; muestra un icono si el nombre no tiene imagen. */
 @Composable
 fun ImagenApp(
     nombre: String?,
@@ -145,7 +141,6 @@ fun ImagenApp(
     }
 }
 
-/** Avatar del encabezado: foto con aro dorado, o icono de persona si no hay foto. */
 @Composable
 fun AvatarUsuario(avatar: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
@@ -192,7 +187,6 @@ fun CampanaNotificaciones(onClick: () -> Unit, conPunto: Boolean = false) {
     }
 }
 
-/** Encabezado comun: logo, titulo y acciones (con flecha de regreso en pantallas de pila). */
 @Composable
 fun NutriTopBar(
     titulo: String,
@@ -241,7 +235,6 @@ fun NutriTopBar(
     }
 }
 
-/** Halo decorativo (equivale a los circulos con blur de los code.html). */
 @Composable
 fun HaloDecorativo(color: Color, modifier: Modifier = Modifier) {
     Box(
