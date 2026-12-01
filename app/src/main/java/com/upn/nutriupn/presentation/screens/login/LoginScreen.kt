@@ -9,7 +9,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.Lock
@@ -20,10 +19,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
@@ -33,13 +28,10 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.upn.nutriupn.R
 import com.upn.nutriupn.presentation.common.CampoNutri
 import com.upn.nutriupn.presentation.common.IconoCaja
 import com.upn.nutriupn.presentation.common.NutriCard
-import com.upn.nutriupn.presentation.common.Pildora
-import com.upn.nutriupn.presentation.common.PuntoColor
 import com.upn.nutriupn.presentation.event.LoginEvent
 import com.upn.nutriupn.ui.theme.Espacio
 import com.upn.nutriupn.ui.theme.UpnBlack
@@ -76,7 +68,6 @@ fun LoginScreen(viewModel: LoginViewModel, onSesionIniciada: () -> Unit) {
                 .padding(top = Espacio.md, bottom = Espacio.xl),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            InsigniaOds()
             Image(
                 painter = painterResource(R.drawable.ic_logo_nutriupn),
                 contentDescription = "Logo NutriUPN",
@@ -91,16 +82,7 @@ fun LoginScreen(viewModel: LoginViewModel, onSesionIniciada: () -> Unit) {
             Text(
                 "empieza hoy",
                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
-                color = UpnDark,
-                modifier = Modifier.drawBehind {
-                    val alto = 8.dp.toPx()
-                    drawRoundRect(
-                        color = UpnGold.copy(alpha = 0.5f),
-                        topLeft = Offset(0f, size.height - alto - 4.dp.toPx()),
-                        size = Size(size.width, alto),
-                        cornerRadius = CornerRadius(2.dp.toPx())
-                    )
-                }
+                color = UpnDark
             )
             Text(
                 "Alimentación consciente, hidratación y energía para tu vida académica.",
@@ -117,26 +99,7 @@ fun LoginScreen(viewModel: LoginViewModel, onSesionIniciada: () -> Unit) {
             } else {
                 FormularioLogin(estados, viewModel::onEvento, avisar)
             }
-            PieOds()
         }
-    }
-}
-
-@Composable
-private fun InsigniaOds() {
-    Row(
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(UpnDark)
-            .border(1.dp, UpnGold.copy(alpha = 0.3f), CircleShape)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Espacio.xs)
-    ) {
-        Icon(Icons.Filled.Eco, null, tint = UpnGold, modifier = Modifier.size(18.dp))
-        Text("Salud y Bienestar · ODS 3", color = Color(0xFFE5E7EB), style = MaterialTheme.typography.labelMedium)
-        PuntoColor(UpnGold, 6.dp)
-        Text("UPN", color = UpnGold, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -198,13 +161,7 @@ private fun FormularioLogin(estados: LoginState, onEvento: (LoginEvent) -> Unit,
                 BannerError { onEvento(LoginEvent.OnCerrarError) }
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { EtiquetaCampo("Correo institucional o personal") }
-                    Pildora(
-                        "@upn.pe", UpnGold.copy(alpha = 0.25f), UpnDark,
-                        forma = MaterialTheme.shapes.extraSmall
-                    )
-                }
+                EtiquetaCampo("Correo institucional")
                 CampoNutri(
                     valor = estados.correo,
                     onCambio = { onEvento(LoginEvent.OnCorreoChange(it)) },
@@ -241,37 +198,6 @@ private fun FormularioLogin(estados: LoginState, onEvento: (LoginEvent) -> Unit,
                 colors = ButtonDefaults.buttonColors(containerColor = UpnBlack, contentColor = Color.White)
             ) {
                 Text("Iniciar sesión", style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.width(Espacio.sm))
-                Box(
-                    Modifier.size(24.dp).background(UpnGold, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = UpnBlack, modifier = Modifier.size(16.dp))
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.surfaceContainerHigh)
-                Text(
-                    "o continúa con",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.padding(horizontal = 12.dp)
-                )
-                HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.surfaceContainerHigh)
-            }
-            OutlinedButton(
-                onClick = { avisar("El acceso institucional estará disponible con el backend") },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                shape = CircleShape,
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                )
-            ) {
-                Icon(Icons.Filled.Badge, null, tint = UpnGoldDark, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(10.dp))
-                Text("Acceso institucional UPN Móvil", style = MaterialTheme.typography.labelMedium)
             }
         }
     }
@@ -343,6 +269,17 @@ private fun FormularioRegistro(estados: LoginState, onEvento: (LoginEvent) -> Un
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                EtiquetaCampo("Correo")
+                CampoNutri(
+                    valor = estados.correoRegistro,
+                    onCambio = { onEvento(LoginEvent.OnCorreoRegistroChange(it)) },
+                    placeholder = "N00123456@upn.pe",
+                    iconoInicio = Icons.Outlined.Mail,
+                    teclado = KeyboardType.Email,
+                    error = estados.errorCorreo
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 EtiquetaCampo("Nombre completo")
                 CampoNutri(
                     valor = estados.nombreRegistro,
@@ -350,20 +287,6 @@ private fun FormularioRegistro(estados: LoginState, onEvento: (LoginEvent) -> Un
                     placeholder = "Ej. Rodrigo Mendoza",
                     iconoInicio = Icons.Outlined.PersonOutline,
                     error = estados.errorNombre
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { EtiquetaCampo("Correo UPN") }
-                    Pildora("Obligatorio", UpnGold.copy(alpha = 0.3f), UpnDark, forma = MaterialTheme.shapes.extraSmall)
-                }
-                CampoNutri(
-                    valor = estados.correoRegistro,
-                    onCambio = { onEvento(LoginEvent.OnCorreoRegistroChange(it)) },
-                    placeholder = "N00123456@upn.pe",
-                    iconoInicio = Icons.Filled.School,
-                    teclado = KeyboardType.Email,
-                    error = estados.errorCorreo
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -379,22 +302,6 @@ private fun FormularioRegistro(estados: LoginState, onEvento: (LoginEvent) -> Un
                     error = estados.errorPassword
                 )
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.small)
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .padding(Espacio.sm),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Espacio.sm)
-            ) {
-                Icon(Icons.Filled.WaterDrop, null, tint = UpnGoldDark, modifier = Modifier.size(22.dp))
-                Text(
-                    "Registra vasos de agua entre clases y planifica tu menú en cafeterías autorizadas.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-            }
             Button(
                 onClick = { onEvento(LoginEvent.OnRegistrar) },
                 enabled = !estados.cargando,
@@ -403,35 +310,7 @@ private fun FormularioRegistro(estados: LoginState, onEvento: (LoginEvent) -> Un
                 colors = ButtonDefaults.buttonColors(containerColor = UpnGold, contentColor = UpnBlack)
             ) {
                 Text("Crear cuenta gratuita", style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.width(Espacio.sm))
-                Icon(Icons.Filled.CheckCircle, null, modifier = Modifier.size(18.dp))
             }
         }
-    }
-}
-
-@Composable
-private fun PieOds() {
-    Column(
-        Modifier.fillMaxWidth().padding(top = Espacio.xl),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Icons.Filled.VerifiedUser, null, tint = UpnGoldDark, modifier = Modifier.size(18.dp))
-            Text(
-                "Alineado con ODS 3: Salud y Bienestar en campus universitarios",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                lineHeight = 15.sp
-            )
-        }
-        Text(
-            "NutriUPN protege tus datos y promueve hábitos saludables durante tus ciclos universitarios.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.secondary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = Espacio.xs).widthIn(max = 320.dp)
-        )
     }
 }
