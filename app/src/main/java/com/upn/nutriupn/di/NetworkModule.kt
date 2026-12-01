@@ -18,7 +18,7 @@ import javax.inject.Singleton
 object NetworkModule {
 
     // URL que muestra desplegar.sh al final (debe terminar en /)
-    private const val BASE_URL = "https://xxxxxxxxxx.execute-api.us-east-1.amazonaws.com/dev/"
+    private const val BASE_URL = "https://i2esp1c9h4.execute-api.us-east-1.amazonaws.com/dev/"
 
     @Provides
     @Singleton
