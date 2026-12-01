@@ -61,7 +61,6 @@ fun OnboardingScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            // Tarjeta informativa con las metas calculadas en tiempo real (con tu fórmula)
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(text = "Tus Metas Estimadas:", style = MaterialTheme.typography.titleMedium)
