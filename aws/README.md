@@ -150,6 +150,8 @@ Antes de empezar: en el Learner Lab haz clic en **Start Lab**, espera a que el c
 
 El script se puede volver a correr: si algo ya existe, lo reutiliza y actualiza el código de las Lambdas.
 
+Después, copia esa URL (con `/` al final) en `BASE_URL` de `app/src/main/java/com/upn/nutriupn/di/NetworkModule.kt` para que la pantalla de Comidas la use.
+
 ### Opción manual (consola)
 
 #### Paso 1: crear las 5 tablas

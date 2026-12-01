@@ -2,6 +2,7 @@ import json
 import os
 import re
 import uuid
+from urllib.parse import unquote
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 import boto3
@@ -175,7 +176,8 @@ def eliminar(usuario_id, comida_id):
 
 def lambda_handler(event, context):
     metodo, ruta = metodo_y_ruta(event)
-    params = event.get("pathParameters") or {}
+    # La app usa el correo institucional como usuarioId
+    params = {k: unquote(v) for k, v in (event.get("pathParameters") or {}).items()}
     query = event.get("queryStringParameters") or {}
 
     if metodo == "OPTIONS":
