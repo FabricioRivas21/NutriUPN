@@ -21,17 +21,18 @@ import com.upn.nutriupn.domain.usecase.SumarAguaUseCase
 import com.upn.nutriupn.presentation.screens.guias.GuiasViewModel
 import com.upn.nutriupn.presentation.screens.inicio.InicioViewModel
 import com.upn.nutriupn.presentation.screens.login.LoginViewModel
-import com.upn.nutriupn.presentation.screens.onboarding.OnboardingViewModel
-import com.upn.nutriupn.presentation.screens.perfil.PerfilViewModel
 import com.upn.nutriupn.presentation.screens.recordatorios.RecordatoriosViewModel
 
 /** Inyeccion manual: arma base de datos, repositorios y casos de uso, como en MainActivity del ejemplo sqlite. */
 class AppContainer(context: Context) {
     private val database = AppDatabase.getDatabase(context)
-    private val usuarioRepository = UsuarioRepositoryImpl(database.usuarioDao())
+    val usuarioRepository = UsuarioRepositoryImpl(database.usuarioDao())
     private val comidaRepository = ComidaRepositoryImpl(database.comidaDao())
     private val hidratacionRepository = HidratacionRepositoryImpl(database.hidratacionDao())
     private val favoritoRepository = FavoritoRepositoryImpl(database.favoritoDao())
+
+    val actualizarPerfilUseCase = ActualizarPerfilUseCase(usuarioRepository)
+    val cerrarSesionUseCase = CerrarSesionUseCase(usuarioRepository)
 
     val loginFactory = viewModelFactory {
         initializer {
@@ -45,22 +46,6 @@ class AppContainer(context: Context) {
                 GetComidasUseCase(comidaRepository),
                 GetHidratacionUseCase(hidratacionRepository),
                 SumarAguaUseCase(hidratacionRepository)
-            )
-        }
-    }
-    val onboardingFactory = viewModelFactory {
-        initializer {
-            OnboardingViewModel(
-                GetUsuarioActivoUseCase(usuarioRepository),
-                ActualizarPerfilUseCase(usuarioRepository)
-            )
-        }
-    }
-    val perfilFactory = viewModelFactory {
-        initializer {
-            PerfilViewModel(
-                GetUsuarioActivoUseCase(usuarioRepository),
-                CerrarSesionUseCase(usuarioRepository)
             )
         }
     }

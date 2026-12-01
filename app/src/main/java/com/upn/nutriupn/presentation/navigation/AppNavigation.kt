@@ -1,6 +1,8 @@
 package com.upn.nutriupn.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -59,21 +61,31 @@ fun AppNavigation(
             })
         ) { entrada ->
             val desdePerfil = entrada.arguments?.getBoolean("desdePerfil") ?: false
-            val viewModel: OnboardingViewModel = viewModel(factory = contenedor.onboardingFactory)
-            OnboardingScreen(
-                viewModel = viewModel,
-                desdePerfil = desdePerfil,
-                onAtras = { navHostController.popBackStack() },
-                onContinuar = {
-                    if (desdePerfil) {
-                        navHostController.popBackStack()
-                    } else {
-                        navHostController.navigate(RutasNav.INICIO) {
-                            popUpTo(RutasNav.LOGIN) { inclusive = true }
+            val usuario by contenedor.usuarioRepository.getUsuarioActivo().collectAsState(initial = null)
+            val usuarioId = usuario?.id
+            if (usuarioId != null) {
+                val viewModel: OnboardingViewModel = viewModel(
+                    key = "onboarding-$usuarioId",
+                    factory = OnboardingViewModel.Factory(
+                        actualizarPerfilUseCase = contenedor.actualizarPerfilUseCase,
+                        usuarioId = usuarioId
+                    )
+                )
+                OnboardingScreen(
+                    desdePerfil = desdePerfil,
+                    onAtras = { navHostController.popBackStack() },
+                    onContinuar = {
+                        if (desdePerfil) {
+                            navHostController.popBackStack()
+                        } else {
+                            navHostController.navigate(RutasNav.INICIO) {
+                                popUpTo(RutasNav.LOGIN) { inclusive = true }
+                            }
                         }
-                    }
-                }
-            )
+                    },
+                    viewModel = viewModel
+                )
+            }
         }
         composable(RutasNav.INICIO) {
             val viewModel: InicioViewModel = viewModel(factory = contenedor.inicioFactory)
@@ -101,9 +113,13 @@ fun AppNavigation(
             )
         }
         composable(RutasNav.PERFIL) {
-            val viewModel: PerfilViewModel = viewModel(factory = contenedor.perfilFactory)
+            val viewModel: PerfilViewModel = viewModel(
+                factory = PerfilViewModel.Factory(
+                    usuarioRepository = contenedor.usuarioRepository,
+                    cerrarSesionUseCase = contenedor.cerrarSesionUseCase
+                )
+            )
             PerfilScreen(
-                viewModel = viewModel,
                 onEditarPerfil = { navHostController.navigate(RutasNav.onboarding(desdePerfil = true)) },
                 onIrRecordatorios = { navHostController.navigate(RutasNav.RECORDATORIOS) },
                 onIrGuias = { navHostController.navegarTab(RutasNav.GUIAS) },
@@ -111,7 +127,8 @@ fun AppNavigation(
                     navHostController.navigate(RutasNav.LOGIN) {
                         popUpTo(navHostController.graph.id) { inclusive = true }
                     }
-                }
+                },
+                viewModel = viewModel
             )
         }
         composable(RutasNav.RECORDATORIOS) {
