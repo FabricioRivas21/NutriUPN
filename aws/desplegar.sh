@@ -68,6 +68,7 @@ crear_lambda funComidas      "TABLE_NAME=comidas$SUFIJO"
 crear_lambda funHidratacion  "TABLE_NAME=hidratacion$SUFIJO,USUARIOS_TABLE=usuarios$SUFIJO"
 crear_lambda funFavoritos    "TABLE_NAME=favoritos$SUFIJO"
 crear_lambda funPreferencias "TABLE_NAME=preferencias$SUFIJO"
+crear_lambda funApi          "USUARIOS_TABLE=usuarios$SUFIJO,COMIDAS_TABLE=comidas$SUFIJO,HIDRATACION_TABLE=hidratacion$SUFIJO,FAVORITOS_TABLE=favoritos$SUFIJO,PREFERENCIAS_TABLE=preferencias$SUFIJO"
 
 API_ID=$(aws apigatewayv2 get-apis --region $REGION \
   --query "Items[?Name=='$API_NOMBRE'].ApiId | [0]" --output text)
@@ -105,6 +106,7 @@ crear_ruta() {
 }
 
 echo "Endpoints:"
+crear_ruta GET / funApi
 crear_ruta POST /usuarios funUsuarios
 crear_ruta POST /usuarios/login funUsuarios
 for m in GET PUT DELETE; do crear_ruta $m "/usuarios/{usuarioId}" funUsuarios; done
@@ -115,7 +117,7 @@ for m in GET POST; do crear_ruta $m "/usuarios/{usuarioId}/favoritos" funFavorit
 crear_ruta DELETE "/usuarios/{usuarioId}/favoritos/{guiaId}" funFavoritos
 for m in GET PUT; do crear_ruta $m "/usuarios/{usuarioId}/preferencias" funPreferencias; done
 
-for f in funUsuarios funComidas funHidratacion funFavoritos funPreferencias; do
+for f in funUsuarios funComidas funHidratacion funFavoritos funPreferencias funApi; do
   aws lambda add-permission --function-name "$f$SUFIJO" --region $REGION \
     --statement-id "apigateway-$API_ID" --action lambda:InvokeFunction \
     --principal apigateway.amazonaws.com \
