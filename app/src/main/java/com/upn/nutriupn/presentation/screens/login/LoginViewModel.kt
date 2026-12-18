@@ -51,7 +51,12 @@ class LoginViewModel(
         viewModelScope.launch {
             val usuario = iniciarSesionUseCase(actual.correo, actual.password)
             _estados.update {
-                it.copy(cargando = false, errorCredenciales = usuario == null, sesionIniciada = usuario != null)
+                it.copy(
+                    cargando = false,
+                    errorCredenciales = usuario == null,
+                    sesionIniciada = usuario != null,
+                    perfilCompleto = usuario != null && usuario.peso > 0 && usuario.altura > 0 && usuario.edad > 0
+                )
             }
         }
     }

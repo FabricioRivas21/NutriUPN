@@ -13,5 +13,6 @@ data class LoginState(
     val errorCorreo: String? = null,
     val errorPassword: String? = null,
     val cargando: Boolean = false,
-    val sesionIniciada: Boolean = false
+    val sesionIniciada: Boolean = false,
+    val perfilCompleto: Boolean = false
 )

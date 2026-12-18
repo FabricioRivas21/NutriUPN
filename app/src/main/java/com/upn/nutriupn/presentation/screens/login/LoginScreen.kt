@@ -41,7 +41,7 @@ import com.upn.nutriupn.ui.theme.UpnGoldDark
 import kotlinx.coroutines.launch
 
 @Composable
-fun LoginScreen(viewModel: LoginViewModel, onSesionIniciada: () -> Unit) {
+fun LoginScreen(viewModel: LoginViewModel, onSesionIniciada: (Boolean) -> Unit) {
     val estados by viewModel.estados.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -49,8 +49,9 @@ fun LoginScreen(viewModel: LoginViewModel, onSesionIniciada: () -> Unit) {
 
     LaunchedEffect(estados.sesionIniciada) {
         if (estados.sesionIniciada) {
+            val completo = estados.perfilCompleto
             viewModel.onEvento(LoginEvent.OnSesionConsumida)
-            onSesionIniciada()
+            onSesionIniciada(completo)
         }
     }
 
