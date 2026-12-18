@@ -4,6 +4,16 @@ App Android de nutrición e hidratación para estudiantes universitarios. Calcul
 
 > Proyecto del curso Desarrollo de Aplicaciones Móviles (UPN, 2026-2), hecho en un equipo de 5.
 
+## Capturas
+
+| Inicio | Comidas | Guías |
+|---|---|---|
+| <img src="docs/capturas/3_inicio.jpg" width="240"> | <img src="docs/capturas/4_comidas.jpg" width="240"> | <img src="docs/capturas/5_guias.jpg" width="240"> |
+
+| Perfil | Editar perfil | Recordatorios |
+|---|---|---|
+| <img src="docs/capturas/1_perfil.jpg" width="240"> | <img src="docs/capturas/2_editar_perfil.jpg" width="240"> | <img src="docs/capturas/6_recordatorios.jpg" width="240"> |
+
 ## Funcionalidades
 
 - **Login y registro** con correo institucional `@upn.pe` y contraseñas guardadas con hash y sal.
